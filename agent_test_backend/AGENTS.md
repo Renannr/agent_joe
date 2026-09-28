@@ -23,12 +23,15 @@ The application follows a modular structure:
 ## Setup Commands
 
 ```bash
-# Install dependencies
-pip install -r requirements.txt
+# Instalar dependências (uv)
+uv sync
 
-# Or using the virtual environment
-source .venv/bin/activate
-pip install -r requirements.txt
+# Ou criando o venv com uv
+uv venv
+uv pip install -r requirements.txt
+
+# Ativar o venv
+uv run python -m venv .venv
 ```
 
 ### Environment Variables
@@ -99,7 +102,8 @@ project_root/
 ├── AGENTS.md          # This file - agent instructions
 ├── README.md          # Human-readable documentation
 ├── main.py            # Application entry point
-├── requirements.txt   # Python dependencies
+├── pyproject.toml     # Project metadata and dependencies (uv)
+├── requirements.txt   # Python dependencies (compatível com uv)
 ├── Dockerfile         # Container configuration
 ├── .env               # Environment variables (gitignored)
 ├── src/
@@ -229,9 +233,9 @@ Joe can perform these specialized tasks:
 **Issue**: Connection refused on port 8000
 ```bash
 # Solution: Ensure the server is running
-python main.py
+uv run python main.py
 # or
-uvicorn src.server:app --host 0.0.0.0 --port 8000 --reload
+uv run uvicorn src.server:app --host 0.0.0.0 --port 8000 --reload
 ```
 
 **Issue**: Missing environment variables
