@@ -17,7 +17,6 @@ else:
         id=lmstudio_model,
         base_url=lmstudio_base_url,
         reasoning_effort="medium",
-        retries=1,
     )
 
 

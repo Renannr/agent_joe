@@ -52,7 +52,6 @@ def get_joe() -> Agent:
         add_history_to_context=True,
         enable_agentic_memory=True,
         num_history_runs=5,
-        reasoning_agent=True,
         add_datetime_to_context=True,
         stream=True,
         stream_events=True,
