@@ -15,7 +15,8 @@ export type MessageBlock =
 	| { type: "thinking"; content: string }
 	| { type: "response"; content: string }
 	| { type: "tool_call_group"; tools: ToolCall[] }
-	| { type: "user_input"; fields: UserInputField[]; answered: boolean };
+	| { type: "user_input"; fields: UserInputField[]; answered: boolean }
+	| { type: "error"; content: string };
 
 export interface ChatMessage {
 	id: string;
@@ -31,4 +32,5 @@ export type ChatStreamEvent =
 	| { type: "thinking"; content?: string }
 	| { type: "response"; content?: string }
 	| { type: "tool_call"; tool_name: string; arguments?: Record<string, unknown> }
-	| { type: "user_input"; fields?: UserInputField[] };
+	| { type: "user_input"; fields?: UserInputField[] }
+	| { type: "error"; content?: string };

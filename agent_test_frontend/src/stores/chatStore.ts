@@ -57,7 +57,7 @@ export const useChatStore = create<ChatState>()((set, get) => {
 				msg.id === agentMsgId
 					? {
 							...msg,
-							blocks: [{ type: "response", content: errorMessage }],
+							blocks: [{ type: "error", content: errorMessage }],
 							isStreaming: false,
 						}
 					: msg,

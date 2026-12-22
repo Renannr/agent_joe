@@ -8,8 +8,8 @@ function replaceLast(blocks: MessageBlock[], block: MessageBlock): MessageBlock[
 
 /**
  * Aplica um evento do stream ao estado de blocos da mensagem:
- * thinking/response concatenam no último bloco do mesmo tipo; tool_call
- * entra no último grupo (ou cria um); user_input vira bloco novo.
+ * thinking/response/error concatenam no último bloco do mesmo tipo;
+ * tool_call entra no último grupo (ou cria um); user_input vira bloco novo.
  */
 export function appendChatEvent(
 	blocks: MessageBlock[],
@@ -43,6 +43,14 @@ export function appendChatEvent(
 			return replaceLast(blocks, { ...last, tools: [...last.tools, call] });
 		}
 		return [...blocks, { type: "tool_call_group", tools: [call] }];
+	}
+
+	if (event.type === "error") {
+		const text = event.content ?? "";
+		if (last?.type === "error") {
+			return replaceLast(blocks, { ...last, content: last.content + text });
+		}
+		return [...blocks, { type: "error", content: text }];
 	}
 
 	return [...blocks, { type: "user_input", fields: event.fields ?? [], answered: false }];
