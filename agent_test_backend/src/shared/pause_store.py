@@ -1,4 +1,5 @@
-"""Slot única de pausa, compartilhada entre os routers de chat e sessions.
+"""Slot única de pausa, compartilhada entre a API de agente (chat) e a de
+negócio (sessions).
 
 O agno pausa o run quando uma tool pede confirmação (aprovação de comando)
 ou input do usuário (get_user_input). Dois runs pausando ao mesmo tempo se
