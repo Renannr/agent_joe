@@ -6,8 +6,8 @@ from typing import Optional
 from fastapi import APIRouter, HTTPException, Query
 from agno.db.sqlite import SqliteDb
 
-from src.routes.chat.pause_store import paused_state
-from src.routes.sessions.models import (
+from src.shared.pause_store import paused_state
+from src.routes.business.models import (
     ApprovalRequestDTO,
     BlockDTO,
     MessageDTO,
