@@ -19,6 +19,7 @@ interface ApiBlock {
 interface ApiMessage {
 	role: "user" | "agent";
 	blocks: ApiBlock[];
+	created_at?: number | null;
 }
 
 function toBlock(block: ApiBlock): MessageBlock | null {
@@ -58,6 +59,7 @@ export async function getSessionMessages(
 		.map((m) => ({
 			id: uuidv4(),
 			role: m.role,
+			createdAt: m.created_at ?? undefined,
 			blocks: (m.blocks ?? [])
 				.map(toBlock)
 				.filter((b): b is MessageBlock => b !== null),

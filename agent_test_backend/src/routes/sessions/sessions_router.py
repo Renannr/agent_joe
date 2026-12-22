@@ -1,5 +1,6 @@
 import json
 import sqlite3
+from datetime import datetime
 from typing import Optional
 
 from fastapi import APIRouter, HTTPException, Query
@@ -145,6 +146,16 @@ def _tool_call_dto(tool_call) -> Optional[ToolCallDTO]:
     return ToolCallDTO(tool_name=name, arguments=arguments)
 
 
+def _created_at(message) -> Optional[int]:
+    """Epoch seconds of an agno message; None when absent/malformed."""
+    ts = getattr(message, "created_at", None)
+    if isinstance(ts, datetime):
+        return int(ts.timestamp())
+    if isinstance(ts, (int, float)):
+        return int(ts)
+    return None
+
+
 def _rebuild_history(history) -> list[MessageDTO]:
     """Converts agno Messages (user/assistant) into the frontend block shape.
 
@@ -156,6 +167,9 @@ def _rebuild_history(history) -> list[MessageDTO]:
       text comes first and the group closes after it
     - consecutive assistant messages merge into one agent message (the gap
       between two user messages)
+    - created_at rides along: the user message keeps its own (when it was
+      sent); the merged agent message keeps the latest one (when the
+      response landed)
     """
     messages: list[MessageDTO] = []
     current_agent: Optional[MessageDTO] = None
@@ -179,6 +193,7 @@ def _rebuild_history(history) -> list[MessageDTO]:
     for message in history:
         role = getattr(message, "role", None)
         text = _text_of(getattr(message, "content", None))
+        ts = _created_at(message)
 
         if role == "user":
             flush_tools()
@@ -188,10 +203,13 @@ def _rebuild_history(history) -> list[MessageDTO]:
                     MessageDTO(
                         role="user",
                         blocks=[BlockDTO(type="response", content=text)],
+                        created_at=ts,
                     )
                 )
         elif role == "assistant":
             agent = ensure_agent()
+            if ts is not None:
+                agent.created_at = ts
             reasoning = getattr(message, "reasoning_content", None)
             raw_tools = getattr(message, "tool_calls", None) or []
             if reasoning:

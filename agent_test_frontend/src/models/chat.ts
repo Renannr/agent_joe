@@ -22,6 +22,8 @@ export interface ChatMessage {
 	role: MessageRole;
 	blocks: MessageBlock[];
 	isStreaming?: boolean;
+	/** Epoch seconds (paridade com o backend/agno) — exibida abaixo da mensagem. */
+	createdAt?: number;
 }
 
 /** Evento do stream SSE de /api/chat e /api/chat/continue. */

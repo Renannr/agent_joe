@@ -66,9 +66,14 @@ export const useChatStore = create<ChatState>()((set, get) => {
 	};
 
 	const finishMessage = (agentMsgId: string) => {
+		// A hora da resposta é gravada quando o stream termina — espelha o
+		// created_at do histórico (última mensagem assistant do turno).
+		const finishedAt = Math.floor(Date.now() / 1000);
 		set((state) => ({
 			messages: state.messages.map((msg) =>
-				msg.id === agentMsgId ? { ...msg, isStreaming: false } : msg,
+				msg.id === agentMsgId
+					? { ...msg, isStreaming: false, createdAt: finishedAt }
+					: msg,
 			),
 			isLoading: false,
 		}));
@@ -87,6 +92,7 @@ export const useChatStore = create<ChatState>()((set, get) => {
 				id: uuidv4(),
 				role: "user",
 				blocks: [{ type: "response", content: trimmed }],
+				createdAt: Math.floor(Date.now() / 1000),
 			};
 			const agentMsgId = uuidv4();
 			set((state) => ({ messages: [...state.messages, userMsg] }));
