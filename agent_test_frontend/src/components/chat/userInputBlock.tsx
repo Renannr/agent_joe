@@ -116,7 +116,7 @@ export default function UserInputBlock({
 				<button
 					onClick={handleSubmit}
 					disabled={!fields.some((f) => values[f.field_name]?.trim())}
-					className="flex items-center gap-1.5 text-xs font-mono px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-900 dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+					className="flex items-center gap-1.5 text-xs font-mono px-3 py-1.5 rounded-lg bg-secondary hover:bg-secondary/80 text-secondary-foreground disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
 				>
 					<ArrowUp size={12} />
 					enviar

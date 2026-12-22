@@ -50,7 +50,7 @@ export default function ChatInput({
 						onClick={onStop}
 						size="icon"
 						variant="outline"
-						className="shrink-0 border-zinc-700 bg-zinc-900 hover:bg-muted text-zinc-300 rounded-xl"
+						className="shrink-0 rounded-xl text-muted-foreground"
 					>
 						<Square size={16} />
 					</Button>
@@ -59,7 +59,8 @@ export default function ChatInput({
 						onClick={submit}
 						disabled={!input.trim()}
 						size="icon"
-						className="shrink-0 bg-zinc-100 hover:bg-zinc-200 text-zinc-900 rounded-xl"
+						variant="secondary"
+						className="shrink-0 rounded-xl"
 					>
 						<ArrowUp size={16} />
 					</Button>

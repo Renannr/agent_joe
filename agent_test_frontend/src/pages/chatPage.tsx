@@ -18,8 +18,8 @@ export default function ChatPage() {
 	const sessionId = useChatStore((s) => s.sessionId);
 	const sessions = useSessionsStore((s) => s.sessions);
 	const sessionsLoading = useSessionsStore((s) => s.loading);
-	const dark = useThemeStore((s) => s.dark);
-	const toggleTheme = useThemeStore((s) => s.toggle);
+	const theme = useThemeStore((s) => s.theme);
+	const setTheme = useThemeStore((s) => s.setTheme);
 
 	const {
 		historyError,
@@ -45,7 +45,7 @@ export default function ChatPage() {
 			/>
 
 			<div className="flex flex-col flex-1 min-w-0">
-				<ChatHeader dark={dark} onToggle={toggleTheme} />
+				<ChatHeader theme={theme} onThemeChange={setTheme} />
 
 				<MessageList
 					messages={messages}
