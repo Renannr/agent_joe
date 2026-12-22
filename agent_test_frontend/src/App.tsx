@@ -74,14 +74,14 @@ export default function App() {
 						<div
 							key={msg.id}
 							className={cn(
-								"flex flex-col max-w-[80%]",
+								"flex flex-col max-w-[80%] min-w-0",
 								msg.role === "user"
 									? "self-end items-end"
 									: "self-start items-start",
 							)}
 						>
 							{msg.role === "user" ? (
-								<div className="rounded-2xl rounded-br-sm px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap break-words bg-primary text-primary-foreground">
+								<div className="rounded-2xl rounded-br-sm px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere] min-w-0 bg-primary text-primary-foreground">
 									{msg.blocks[0]?.type === "response"
 										? msg.blocks[0].content
 										: ""}

@@ -11,7 +11,7 @@ export default function ThinkingBlock({
 	const [open, setOpen] = useState(false);
 	if (!content) return null;
 	return (
-		<div className="mb-1.5">
+		<div className="mb-1.5 min-w-0">
 			<button
 				onClick={() => setOpen((o) => !o)}
 				className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors font-mono"
@@ -20,7 +20,7 @@ export default function ThinkingBlock({
 				{isStreaming ? "pensando..." : "pensamento"}
 			</button>
 			{open && (
-				<p className="mt-1 text-xs text-muted-foreground font-mono leading-relaxed whitespace-pre-wrap border-l border-border pl-2">
+				<p className="mt-1 text-xs text-muted-foreground font-mono leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere] border-l border-border pl-2">
 					{content}
 				</p>
 			)}

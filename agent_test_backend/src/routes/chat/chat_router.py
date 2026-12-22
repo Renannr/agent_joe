@@ -69,6 +69,16 @@ async def stream_run_events(run_generator):
                     break
 
             yield "data: " + json.dumps({"type": "user_input", "fields": fields}) + "\n\n"
+
+            # Drain the run generator to completion before returning.
+            # If we abandon it here, Python throws GeneratorExit into the agno
+            # generator when it is garbage collected, and agno interprets that
+            # as a client disconnect: it marks the paused run as cancelled and
+            # persists that to the DB, so /chat/continue later fails with
+            # RunNotContinuableError. Draining lets agno finish the run cleanly
+            # and keeps the paused state intact.
+            async for _ in run_generator:
+                pass
             return
 
 
