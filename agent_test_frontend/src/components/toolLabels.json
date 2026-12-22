@@ -1,0 +1,125 @@
+{
+	"*": {
+		"label": "executando ferramenta",
+		"plural": "executando ferramenta {n} vezes"
+	},
+	"extract_text": {
+		"label": "buscando na web",
+		"targetKeys": ["url"],
+		"plural": "buscando na web {n} vezes"
+	},
+	"extract_metadata_only": {
+		"label": "buscando na web",
+		"targetKeys": ["url"],
+		"plural": "buscando na web {n} vezes"
+	},
+	"crawl_website": {
+		"label": "navegando no site",
+		"targetKeys": ["homepage_url", "url"],
+		"plural": "buscando na web {n} vezes"
+	},
+	"html_to_text": {
+		"label": "extraindo texto do HTML"
+	},
+	"extract_batch": {
+		"label": "buscando na web",
+		"plural": "buscando na web {n} vezes"
+	},
+	"read_file": {
+		"label": "lendo arquivo",
+		"targetKeys": ["file_path", "file_name", "path"],
+		"plural": "lendo {n} arquivos"
+	},
+	"edit_file": {
+		"label": "editando arquivo",
+		"targetKeys": ["file_path", "path"],
+		"plural": "editando {n} arquivos"
+	},
+	"write_file": {
+		"label": "escrevendo arquivo",
+		"targetKeys": ["file_path", "path"],
+		"plural": "escrevendo {n} arquivos"
+	},
+	"grep": {
+		"label": "buscando por",
+		"emptyLabel": "buscando no código",
+		"targetKeys": ["pattern"],
+		"before": "\"",
+		"after": "\"",
+		"plural": "buscando {n} vezes no código"
+	},
+	"find": {
+		"label": "procurando arquivos",
+		"targetKeys": ["pattern"],
+		"before": "\"",
+		"after": "\"",
+		"plural": "procurando {n} arquivos"
+	},
+	"ls": {
+		"label": "listando",
+		"emptyLabel": "listando diretório",
+		"targetKeys": ["path"],
+		"plural": "listando {n} diretórios"
+	},
+	"list_files": {
+		"label": "listando arquivos",
+		"plural": "listando {n} diretórios"
+	},
+	"run_python_code": {
+		"label": "executando código Python",
+		"plural": "executando {n} trechos de Python"
+	},
+	"save_to_file_and_run": {
+		"label": "executando arquivo",
+		"emptyLabel": "executando código Python",
+		"targetKeys": ["file_name", "file_path"],
+		"plural": "executando {n} arquivos Python"
+	},
+	"run_python_file_return_variable": {
+		"label": "executando arquivo",
+		"emptyLabel": "executando código Python",
+		"targetKeys": ["file_name", "file_path"],
+		"plural": "executando {n} arquivos Python"
+	},
+	"pip_install_package": {
+		"label": "instalando pacote",
+		"targetKeys": ["package_name", "package"]
+	},
+	"uv_pip_install_package": {
+		"label": "instalando pacote",
+		"targetKeys": ["package_name", "package"]
+	},
+	"run_shell": {
+		"label": "executando comando",
+		"targetKeys": ["command"]
+	},
+	"think": {
+		"label": "pensando",
+		"targetKeys": ["title"],
+		"sep": ": ",
+		"plural": "pensando {n} vezes"
+	},
+	"analyze": {
+		"label": "analisando",
+		"targetKeys": ["title"],
+		"sep": ": ",
+		"plural": "analisando {n} vezes"
+	},
+	"update_user_memory": {
+		"label": "memorizando",
+		"targetKeys": ["task"],
+		"sep": ": "
+	},
+	"get_skill_instructions": {
+		"label": "carregando skill",
+		"targetKeys": ["skill_name"]
+	},
+	"get_skill_reference": {
+		"label": "lendo referência da skill",
+		"targetKeys": ["skill_name"]
+	},
+	"get_skill_script": {
+		"label": "lendo script da skill",
+		"targetKeys": ["skill_name"]
+	}
+}

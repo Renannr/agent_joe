@@ -1,3 +1,5 @@
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import ThinkingBlock from "./thinkingBlock";
 import ToolCallBlock from "./toolCallBlock";
 import UserInputBlock from "./userInputBlock";
@@ -22,7 +24,7 @@ export default function MessageBlocks({
 	onUserInputCancel: (msgId: string, blockIndex: number) => void;
 }) {
 	return (
-		<div className="flex flex-col gap-1.5 items-start">
+		<div className="flex flex-col gap-1.5 items-start min-w-0">
 			{blocks.map((block, i) => {
 				if (block.type === "thinking") {
 					return (
@@ -35,7 +37,13 @@ export default function MessageBlocks({
 				}
 
 				if (block.type === "tool_call_group") {
-					return <ToolCallBlock key={i} toolCalls={block.tools} />;
+					return (
+						<ToolCallBlock
+							key={i}
+							toolCalls={block.tools}
+							shimmer={isStreaming && i === blocks.length - 1}
+						/>
+					);
 				}
 
 				if (block.type === "user_input") {
@@ -56,12 +64,30 @@ export default function MessageBlocks({
 					return (
 						<div
 							key={i}
-							className="rounded-2xl rounded-bl-sm px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap break-words bg-secondary text-foreground border border-border"
+							className="rounded-2xl rounded-bl-sm px-4 py-2.5 text-sm leading-relaxed [overflow-wrap:anywhere] min-w-0 bg-secondary text-foreground border border-border"
 						>
-							{block.content ||
-								(isStreaming && i === blocks.length - 1 ? (
-									<TypingDots />
-								) : null)}
+							{block.content ? (
+								<div className="prose prose-sm max-w-none">
+									<ReactMarkdown
+										remarkPlugins={[remarkGfm]}
+										skipHtml
+										components={{
+											table: ({ node, ...props }) => (
+												<div className="overflow-x-auto">
+													<table {...props} />
+												</div>
+											),
+											a: ({ node, ...props }) => (
+												<a {...props} target="_blank" rel="noreferrer" />
+											),
+										}}
+									>
+										{block.content}
+									</ReactMarkdown>
+								</div>
+							) : isStreaming && i === blocks.length - 1 ? (
+								<TypingDots />
+							) : null}
 						</div>
 					);
 				}

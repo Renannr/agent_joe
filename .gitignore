@@ -3,6 +3,9 @@
 .db
 agno.db
 joe_memory.db
+# SQLite runtime artifacts (WAL mode)
+*.db-wal
+*.db-shm
 # Logs
 logs
 *.log
