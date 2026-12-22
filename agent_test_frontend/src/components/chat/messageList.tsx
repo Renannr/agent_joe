@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { formatDateTime } from "@/lib/format";
 import { firstResponseText, lastAgentIndex } from "@/lib/messages";
 import { useAutoScroll } from "@/hooks/useAutoScroll";
 import type { ChatMessage } from "@/models/chat";
@@ -55,6 +56,11 @@ export default function MessageList({
 								onUserInputSubmit={onUserInputSubmit}
 								onUserInputCancel={onUserInputCancel}
 							/>
+						)}
+						{msg.createdAt != null && (
+							<span className="mt-1 text-[11px] text-muted-foreground select-none">
+								{formatDateTime(msg.createdAt)}
+							</span>
 						)}
 					</div>
 				))}

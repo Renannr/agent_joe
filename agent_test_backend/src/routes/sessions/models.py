@@ -16,6 +16,7 @@ class BlockDTO(BaseModel):
 class MessageDTO(BaseModel):
     role: Literal["user", "agent"]
     blocks: list[BlockDTO]
+    created_at: Optional[int] = None
 
 
 class SessionHistoryResponse(BaseModel):
