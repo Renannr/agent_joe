@@ -1,21 +1,16 @@
-import os
-from dotenv import load_dotenv
 from agno.models.openai import OpenAIChat
 from agno.models.lmstudio import LMStudio
 
-load_dotenv()
+from src.shared.settings import get_settings
 
-openai_api_key = os.getenv("OPENAI_API_KEY")
-openai_model = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
-lmstudio_base_url = os.getenv("LMSTUDIO_BASE_URL")
-lmstudio_model = os.getenv("LMSTUDIO_MODEL")
+settings = get_settings()
 
-if openai_api_key:
-    model = OpenAIChat(id=openai_model, api_key=openai_api_key)
+if settings.openai_api_key:
+    model = OpenAIChat(id=settings.openai_model, api_key=settings.openai_api_key)
 else:
     model = LMStudio(
-        id=lmstudio_model,
-        base_url=lmstudio_base_url,
+        id=settings.lmstudio_model,
+        base_url=settings.lmstudio_base_url,
         reasoning_effort="medium",
     )
 
