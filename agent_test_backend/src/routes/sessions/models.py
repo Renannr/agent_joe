@@ -7,10 +7,27 @@ class ToolCallDTO(BaseModel):
     arguments: Optional[dict] = None
 
 
+class ApprovalRequestDTO(BaseModel):
+    tool_call_id: str
+    tool_name: str
+    arguments: Optional[dict] = None
+
+
+class UserInputFieldDTO(BaseModel):
+    field_name: str
+    field_description: str
+    field_type: str = "str"
+
+
 class BlockDTO(BaseModel):
-    type: Literal["thinking", "response", "tool_call_group"]
+    type: Literal[
+        "thinking", "response", "tool_call_group", "approval", "user_input"
+    ]
     content: Optional[str] = None
     tools: Optional[list[ToolCallDTO]] = None
+    requests: Optional[list[ApprovalRequestDTO]] = None
+    fields: Optional[list[UserInputFieldDTO]] = None
+    answered: Optional[bool] = None
 
 
 class MessageDTO(BaseModel):

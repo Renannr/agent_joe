@@ -4,6 +4,7 @@ import { useSessionsStore } from "@/stores/sessionsStore";
 import { getSessionMessages } from "@/services/sessionsService";
 import { parseSessionId, pushChatRoute, pushHomeRoute } from "@/services/navigation";
 import type { SessionSummary } from "@/models/session";
+import type { ApprovalDecision } from "@/models/chat";
 
 /**
  * Orquestração do workspace de chat: troca de sessão, novo chat, exclusão
@@ -93,6 +94,19 @@ export function useChatSession() {
 		useChatStore.getState().continueWithInput(msgId, blockIndex, {});
 	}, []);
 
+	const resolveApproval = useCallback(
+		(
+			msgId: string,
+			blockIndex: number,
+			toolCallId: string,
+			decision: ApprovalDecision,
+		) =>
+			useChatStore
+				.getState()
+				.resolveApproval(msgId, blockIndex, toolCallId, decision),
+		[],
+	);
+
 	const stop = useCallback(() => {
 		useChatStore.getState().stop();
 	}, []);
@@ -130,6 +144,7 @@ export function useChatSession() {
 		send,
 		continueWithInput,
 		cancelUserInput,
+		resolveApproval,
 		stop,
 	};
 }

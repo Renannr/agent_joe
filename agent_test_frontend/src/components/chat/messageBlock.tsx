@@ -2,7 +2,11 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { memo } from "react";
 import { getMessageActions } from "@/lib/actions";
-import { type MessageBlock } from "@/models/chat";
+import {
+	type ApprovalDecision,
+	type MessageBlock,
+} from "@/models/chat";
+import ApprovalBlock from "./approvalBlock";
 import ThinkingBlock from "./thinkingBlock";
 import ToolCallBlock from "./toolCallBlock";
 import UserInputBlock from "./userInputBlock";
@@ -26,6 +30,7 @@ function MessageBlocks({
 	isLatestAgent,
 	onUserInputSubmit,
 	onUserInputCancel,
+	onApprovalResolve,
 }: {
 	blocks: MessageBlock[];
 	isStreaming?: boolean;
@@ -38,6 +43,12 @@ function MessageBlocks({
 		fieldValues: Record<string, string>,
 	) => void;
 	onUserInputCancel: (msgId: string, blockIndex: number) => void;
+	onApprovalResolve: (
+		msgId: string,
+		blockIndex: number,
+		toolCallId: string,
+		decision: ApprovalDecision,
+	) => void;
 }) {
 	const { groups, firstToolIdx, shimmer } = getMessageActions(blocks, isStreaming);
 
@@ -81,6 +92,19 @@ function MessageBlocks({
 								onUserInputSubmit(msgId, i, fieldValues)
 							}
 							onCancel={() => onUserInputCancel(msgId, i)}
+						/>
+					);
+				}
+
+				if (block.type === "approval") {
+					return (
+						<ApprovalBlock
+							key={i}
+							requests={block.requests}
+							decisions={block.decisions}
+							onResolve={(toolCallId, decision) =>
+								onApprovalResolve(msgId, i, toolCallId, decision)
+							}
 						/>
 					);
 				}

@@ -11,11 +11,26 @@ export interface UserInputField {
 	field_type: string;
 }
 
+/** Decisão do usuário sobre um comando pausado para aprovação. */
+export type ApprovalDecision = "approve" | "reject";
+
+/** Um comando gateado aguardando aprovação (chaveado por tool_call_id). */
+export interface ApprovalRequest {
+	tool_call_id: string;
+	tool_name: string;
+	arguments: Record<string, unknown>;
+}
+
 export type MessageBlock =
 	| { type: "thinking"; content: string }
 	| { type: "response"; content: string }
 	| { type: "tool_call_group"; tools: ToolCall[] }
 	| { type: "user_input"; fields: UserInputField[]; answered: boolean }
+	| {
+			type: "approval";
+			requests: ApprovalRequest[];
+			decisions: Record<string, ApprovalDecision>;
+	  }
 	| { type: "error"; content: string };
 
 export interface ChatMessage {
@@ -33,4 +48,10 @@ export type ChatStreamEvent =
 	| { type: "response"; content?: string }
 	| { type: "tool_call"; tool_name: string; arguments?: Record<string, unknown> }
 	| { type: "user_input"; fields?: UserInputField[] }
+	| {
+			type: "approval";
+			tool_call_id: string;
+			tool_name: string;
+			arguments?: Record<string, unknown>;
+	  }
 	| { type: "error"; content?: string };

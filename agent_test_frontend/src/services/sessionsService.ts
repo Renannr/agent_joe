@@ -1,5 +1,11 @@
 import { v4 as uuidv4 } from "uuid";
-import type { ChatMessage, MessageBlock, ToolCall } from "@/models/chat";
+import type {
+	ApprovalRequest,
+	ChatMessage,
+	MessageBlock,
+	ToolCall,
+	UserInputField,
+} from "@/models/chat";
 import type { SessionSummary } from "@/models/session";
 import { apiUrl } from "./http";
 
@@ -10,10 +16,24 @@ interface ApiToolCall {
 	arguments?: Record<string, unknown> | null;
 }
 
+interface ApiApprovalRequest {
+	tool_call_id: string;
+	tool_name: string;
+	arguments?: Record<string, unknown> | null;
+}
+
+interface ApiUserInputField {
+	field_name: string;
+	field_description: string;
+	field_type: string;
+}
+
 interface ApiBlock {
 	type: string;
 	content?: string | null;
 	tools?: ApiToolCall[] | null;
+	requests?: ApiApprovalRequest[] | null;
+	fields?: ApiUserInputField[] | null;
 }
 
 interface ApiMessage {
@@ -34,6 +54,22 @@ function toBlock(block: ApiBlock): MessageBlock | null {
 		}));
 		if (tools.length === 0) return null;
 		return { type: "tool_call_group", tools };
+	}
+	if (block.type === "approval") {
+		// Pausa reexposta pelo backend (slot em memória): comandos gateados
+		// ainda sem decisão — o histórico só traz pausa pendente.
+		const requests: ApprovalRequest[] = (block.requests ?? []).map((r) => ({
+			tool_call_id: r.tool_call_id,
+			tool_name: r.tool_name,
+			arguments: r.arguments ?? {},
+		}));
+		if (requests.length === 0) return null;
+		return { type: "approval", requests, decisions: {} };
+	}
+	if (block.type === "user_input") {
+		const fields: UserInputField[] = block.fields ?? [];
+		if (fields.length === 0) return null;
+		return { type: "user_input", fields, answered: false };
 	}
 	return null;
 }

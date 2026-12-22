@@ -29,6 +29,7 @@ export default function ChatPage() {
 		send,
 		continueWithInput,
 		cancelUserInput,
+		resolveApproval,
 		stop,
 	} = useChatSession();
 
@@ -52,6 +53,7 @@ export default function ChatPage() {
 					isLoading={isLoading}
 					onUserInputSubmit={continueWithInput}
 					onUserInputCancel={cancelUserInput}
+					onApprovalResolve={resolveApproval}
 				/>
 
 				<ChatInput isLoading={isLoading} onSend={send} onStop={stop} />

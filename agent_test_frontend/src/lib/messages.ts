@@ -53,6 +53,23 @@ export function appendChatEvent(
 		return [...blocks, { type: "error", content: text }];
 	}
 
+	if (event.type === "approval") {
+		// Comandos gateados do mesmo pause fundem num bloco só — o continue
+		// é tudo-ou-nada, então as decisões precisam viajar juntas.
+		const request = {
+			tool_call_id: event.tool_call_id,
+			tool_name: event.tool_name,
+			arguments: event.arguments ?? {},
+		};
+		if (last?.type === "approval") {
+			return replaceLast(blocks, {
+				...last,
+				requests: [...last.requests, request],
+			});
+		}
+		return [...blocks, { type: "approval", requests: [request], decisions: {} }];
+	}
+
 	return [...blocks, { type: "user_input", fields: event.fields ?? [], answered: false }];
 }
 

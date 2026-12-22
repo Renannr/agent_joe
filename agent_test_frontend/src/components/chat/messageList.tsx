@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 import { formatDateTime } from "@/lib/format";
 import { firstResponseText, lastAgentIndex } from "@/lib/messages";
 import { useAutoScroll } from "@/hooks/useAutoScroll";
-import type { ChatMessage } from "@/models/chat";
+import type { ApprovalDecision, ChatMessage } from "@/models/chat";
 import MessageBlocks from "./messageBlock";
 import UserMessage from "./userMessage";
 
@@ -16,6 +16,7 @@ export default function MessageList({
 	isLoading,
 	onUserInputSubmit,
 	onUserInputCancel,
+	onApprovalResolve,
 }: {
 	messages: ChatMessage[];
 	/** Há um stream em andamento — define o modo de scroll. */
@@ -26,6 +27,12 @@ export default function MessageList({
 		fieldValues: Record<string, string>,
 	) => void;
 	onUserInputCancel: (msgId: string, blockIndex: number) => void;
+	onApprovalResolve: (
+		msgId: string,
+		blockIndex: number,
+		toolCallId: string,
+		decision: ApprovalDecision,
+	) => void;
 }) {
 	const containerRef = useAutoScroll(messages, isLoading);
 	const lastAgentIdx = lastAgentIndex(messages);
@@ -59,6 +66,7 @@ export default function MessageList({
 								isLatestAgent={i === lastAgentIdx}
 								onUserInputSubmit={onUserInputSubmit}
 								onUserInputCancel={onUserInputCancel}
+								onApprovalResolve={onApprovalResolve}
 							/>
 						)}
 						{msg.createdAt != null && (

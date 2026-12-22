@@ -6,13 +6,16 @@ from typing import Optional
 from fastapi import APIRouter, HTTPException, Query
 from agno.db.sqlite import SqliteDb
 
+from src.routes.chat.pause_store import paused_state
 from src.routes.sessions.models import (
+    ApprovalRequestDTO,
     BlockDTO,
     MessageDTO,
     SessionHistoryResponse,
     SessionListResponse,
     SessionSummary,
     ToolCallDTO,
+    UserInputFieldDTO,
 )
 
 sessions_router = APIRouter()
@@ -127,9 +130,16 @@ def list_sessions(
         conn.close()
 
 
-def _tool_call_dto(tool_call) -> Optional[ToolCallDTO]:
+def _tool_call_dto(
+    tool_call, skip_tool_call_ids: frozenset[str]
+) -> Optional[ToolCallDTO]:
     """Converts an agno tool-call dict to the DTO; None if hidden/malformed."""
     if not isinstance(tool_call, dict):
+        return None
+    if tool_call.get("id") in skip_tool_call_ids:
+        # Chamada gateada ainda aguardando aprovação: o stream ao vivo não
+        # emite linha de tool para ela (só o bloco de aprovação), e o
+        # histórico precisa espelhar isso depois de um refresh.
         return None
     function = tool_call.get("function") or {}
     name = str(function.get("name") or "")
@@ -156,7 +166,9 @@ def _created_at(message) -> Optional[int]:
     return None
 
 
-def _rebuild_history(history) -> list[MessageDTO]:
+def _rebuild_history(
+    history, skip_tool_call_ids: frozenset[str] = frozenset()
+) -> list[MessageDTO]:
     """Converts agno Messages (user/assistant) into the frontend block shape.
 
     Mirrors the live stream so a loaded conversation renders like the real one:
@@ -170,6 +182,10 @@ def _rebuild_history(history) -> list[MessageDTO]:
     - created_at rides along: the user message keeps its own (when it was
       sent); the merged agent message keeps the latest one (when the
       response landed)
+
+    skip_tool_call_ids: tool calls gated awaiting approval — the live stream
+    shows no tool row for them, so history drops them too (the approval block
+    rebuilt from the pause slot carries the same information).
     """
     messages: list[MessageDTO] = []
     current_agent: Optional[MessageDTO] = None
@@ -218,7 +234,11 @@ def _rebuild_history(history) -> list[MessageDTO]:
                 # like the live stream (reasoning -> tool -> reasoning -> ...).
                 flush_tools()
                 agent.blocks.append(BlockDTO(type="thinking", content=str(reasoning)))
-            tool_dtos = [dto for dto in (_tool_call_dto(tc) for tc in raw_tools) if dto]
+            tool_dtos = [
+                dto
+                for dto in (_tool_call_dto(tc, skip_tool_call_ids) for tc in raw_tools)
+                if dto
+            ]
             if tool_dtos:
                 if text.strip():
                     agent.blocks.append(BlockDTO(type="response", content=text))
@@ -234,15 +254,80 @@ def _rebuild_history(history) -> list[MessageDTO]:
     return [message for message in messages if message.blocks]
 
 
+def _pending_blocks(requirements) -> list[BlockDTO]:
+    """Reconstrói os blocos de pausa, espelhando os eventos SSE do stream.
+
+    O estado de pausa só vive no slot em memória e no stream efêmero — depois
+    de um refresh da página, o histórico é a única forma de a caixa de
+    aprovação (ou o formulário) voltar pra tela.
+    """
+    if not requirements:
+        return []
+
+    blocks: list[BlockDTO] = []
+    requests: list[ApprovalRequestDTO] = []
+    fields: list[UserInputFieldDTO] = []
+    for req in requirements:
+        if req.user_input_schema:
+            for field in req.user_input_schema:
+                fields.append(
+                    UserInputFieldDTO(
+                        field_name=field.name,
+                        field_description=field.description or field.name,
+                        field_type=(
+                            str(field.field_type.__name__)
+                            if field.field_type
+                            else "str"
+                        ),
+                    )
+                )
+        if req.tool_execution is not None and req.needs_confirmation:
+            requests.append(
+                ApprovalRequestDTO(
+                    tool_call_id=req.tool_execution.tool_call_id,
+                    tool_name=req.tool_execution.tool_name,
+                    arguments=req.tool_execution.tool_args or None,
+                )
+            )
+
+    # Mesma ordem do stream ao vivo: aprovações primeiro, formulário por último.
+    if requests:
+        blocks.append(BlockDTO(type="approval", requests=requests))
+    if fields:
+        blocks.append(BlockDTO(type="user_input", fields=fields, answered=False))
+    return blocks
+
+
 @sessions_router.get("/sessions/{session_id}", response_model=SessionHistoryResponse)
 def get_session_history(session_id: str) -> SessionHistoryResponse:
     session = db.get_session(session_id)
     if session is None:
         raise HTTPException(status_code=404, detail="Session not found")
     history = session.get_chat_history() or []
+
+    # Pausa pendente desta sessão (slot em memória do chat router): sem ela,
+    # um refresh no meio de uma aprovação engolira a caixa para sempre.
+    is_paused = paused_state["session_id"] == session_id
+    requirements = paused_state["requirements"] if is_paused else None
+    skip_ids = frozenset(
+        r.tool_execution.tool_call_id
+        for r in (requirements or [])
+        if r.tool_execution is not None and r.needs_confirmation
+    )
+
+    messages = _rebuild_history(history, skip_ids)
+    pending = _pending_blocks(requirements)
+    if pending:
+        # A pausa pendura na última mensagem do agente — o mesmo lugar onde a
+        # caixa apareceu no stream ao vivo (thinking → tools → aprovação).
+        if messages and messages[-1].role == "agent":
+            messages[-1].blocks.extend(pending)
+        else:
+            messages.append(MessageDTO(role="agent", blocks=pending))
+
     return SessionHistoryResponse(
         session_id=session_id,
-        messages=_rebuild_history(history),
+        messages=messages,
     )
 
 
