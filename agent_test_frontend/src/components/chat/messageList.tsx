@@ -39,7 +39,7 @@ export default function MessageList({
 					<div
 						key={msg.id}
 						className={cn(
-							"flex flex-col max-w-[80%] min-w-0",
+							"flex flex-col max-w-4/5 min-w-0",
 							msg.role === "user"
 								? "self-end items-end"
 								: "self-start items-start",

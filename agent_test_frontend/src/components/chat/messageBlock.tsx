@@ -80,7 +80,7 @@ export default function MessageBlocks({
 					return (
 						<div
 							key={i}
-							className="text-sm leading-relaxed [overflow-wrap:anywhere] min-w-0"
+							className="text-sm leading-relaxed wrap-anywhere min-w-0"
 						>
 							{block.content ? (
 								<div className="prose prose-sm max-w-none">
