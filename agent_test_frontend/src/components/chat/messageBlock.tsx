@@ -42,7 +42,10 @@ function MessageBlocks({
 	const { groups, firstToolIdx, shimmer } = getMessageActions(blocks, isStreaming);
 
 	return (
-		<div className="flex flex-col gap-1.5 items-start min-w-0">
+		// max-w-full: com items-start a raiz mede fit-content; um rótulo
+		// nowrap dentro (linha de ferramenta longa) eleva o min-content e
+		// estoura a largura da linha — o max-width devolve o clamp.
+		<div className="flex flex-col gap-1.5 items-start min-w-0 max-w-full">
 			{blocks.map((block, i) => {
 				if (block.type === "thinking") {
 					// Pensamento que antecede tool calls vive dentro do "ações".

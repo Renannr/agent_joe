@@ -44,6 +44,18 @@ function firstStringArg(
 	return undefined;
 }
 
+/**
+ * Teto de exibição do alvo: valores longos (ex. conteúdo salvo na memória)
+ * virariam um rótulo nowrap gigante que estoura a largura da coluna.
+ */
+const TARGET_MAX_LEN = 64;
+
+function capTarget(target: string): string {
+	return target.length > TARGET_MAX_LEN
+		? `${target.slice(0, TARGET_MAX_LEN).trimEnd()}…`
+		: target;
+}
+
 /** Nome de exibição de uma chamada: label + alvo (quando houver). */
 export function describeTool(tc: ToolCall): string {
 	const entry = LABELS[tc.tool_name] ?? FALLBACK;
@@ -51,7 +63,7 @@ export function describeTool(tc: ToolCall): string {
 		? firstStringArg(tc.arguments, entry.targetKeys)
 		: undefined;
 	if (target === undefined) return entry.emptyLabel ?? entry.label;
-	const wrapped = `${entry.before ?? ""}${target}${entry.after ?? ""}`;
+	const wrapped = `${entry.before ?? ""}${capTarget(target)}${entry.after ?? ""}`;
 	return `${entry.label}${entry.sep ?? " "}${wrapped}`;
 }
 
