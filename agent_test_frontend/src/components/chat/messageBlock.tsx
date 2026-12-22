@@ -76,6 +76,17 @@ export default function MessageBlocks({
 					);
 				}
 
+				if (block.type === "error") {
+					return (
+						<div
+							key={i}
+							className="text-sm leading-relaxed wrap-anywhere min-w-0 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-destructive"
+						>
+							{block.content}
+						</div>
+					);
+				}
+
 				if (block.type === "response") {
 					return (
 						<div
