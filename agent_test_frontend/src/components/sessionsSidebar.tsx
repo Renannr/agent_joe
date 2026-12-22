@@ -41,8 +41,8 @@ export default function SessionsSidebar({
 
   return (
     <aside className="w-64 shrink-0 h-full border-r border-border flex flex-col bg-background">
-      {/* Header */}
-      <div className="p-3 border-b border-border">
+      {/* Header — mesma altura do header do chat (h-14) */}
+      <div className="h-14 px-3 flex items-center border-b border-border">
         <Button
           onClick={onNewChat}
           variant="outline"
