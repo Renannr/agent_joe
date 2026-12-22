@@ -154,6 +154,14 @@ export default function App() {
 		}
 	};
 
+	// A última mensagem do agente é a "principal" da conversa: enquanto ela
+	// não passa a ter nada depois (nova mensagem, nova resposta), o elemento
+	// de ações fica expandido por padrão.
+	const lastAgentIdx = messages.reduce(
+		(acc, m, i) => (m.role === "agent" ? i : acc),
+		-1,
+	);
+
 	return (
 		<div className="flex h-svh bg-background text-foreground font-mono">
 			<SessionsSidebar
@@ -188,7 +196,7 @@ export default function App() {
 							</p>
 						)}
 
-						{messages.map((msg) => (
+						{messages.map((msg, i) => (
 							<div
 								key={msg.id}
 								className={cn(
@@ -209,6 +217,7 @@ export default function App() {
 										blocks={msg.blocks}
 										isStreaming={msg.isStreaming}
 										msgId={msg.id}
+										isLatestAgent={i === lastAgentIdx}
 										onUserInputSubmit={continueWithInput}
 										onUserInputCancel={handleUserInputCancel}
 									/>
