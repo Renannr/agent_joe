@@ -1,7 +1,6 @@
 import json
 import os
 from collections.abc import AsyncGenerator, AsyncIterator
-from typing import Any
 
 from fastapi import HTTPException, APIRouter
 from fastapi.responses import StreamingResponse
@@ -9,28 +8,13 @@ from agno.agent import RunEvent, RunOutputEvent
 
 from src.agents.agent_joe import get_joe
 from src.routes.chat.models import ChatRequest, ContinueRequest
+from src.routes.chat.pause_store import paused_state, reset_paused_state
 
 chat_router = APIRouter()
 
 agent = get_joe()
 
 DEBUG_MODE = os.getenv("CHAT_DEBUG_MODE", "true").lower() in ("1", "true", "yes")
-
-# Slot única de pausa: o agno pausa o run quando uma tool pede input do
-# usuário. Dois runs pausando ao mesmo tempo se sobrescrevem aqui — o
-# conserto real exigiria /chat/continue carregando um run_id (limitação
-# conhecida, irrelevante enquanto o app é monousuário).
-paused_state: dict[str, Any] = {
-    "run_id": None,
-    "session_id": None,
-    "requirements": None,
-}
-
-
-def _reset_paused_state() -> None:
-    paused_state["run_id"] = None
-    paused_state["session_id"] = None
-    paused_state["requirements"] = None
 
 
 def _sse(payload: dict) -> str:
@@ -84,8 +68,13 @@ async def stream_run_events(
             paused_state["requirements"] = event.requirements
 
             fields = []
+            form_collected = False
             for req in event.requirements or []:
-                if req.user_input_schema:
+                # Um formulário por pausa (o primeiro com schema vence), mas a
+                # checagem de confirmação roda para todos os requirements —
+                # um pause misto (pergunta + comando) não pode engolir o gate.
+                if req.user_input_schema and not form_collected:
+                    form_collected = True
                     for field in req.user_input_schema:
                         fields.append(
                             {
@@ -98,9 +87,24 @@ async def stream_run_events(
                                 ),
                             }
                         )
-                    break
+                if req.tool_execution is not None and req.needs_confirmation:
+                    # Comando gateado aguardando aprovação: um bloco por
+                    # chamada pendente. O front só chama /chat/continue
+                    # quando todos forem resolvidos — agno rejeita em
+                    # silêncio qualquer call que continue sem decisão.
+                    yield _sse(
+                        {
+                            "type": "approval",
+                            "tool_call_id": req.tool_execution.tool_call_id,
+                            "tool_name": req.tool_execution.tool_name,
+                            "arguments": req.tool_execution.tool_args or {},
+                        }
+                    )
 
-            yield _sse({"type": "user_input", "fields": fields})
+            # Só emite o formulário quando há pergunta de verdade — um pause
+            # só de aprovação não pode virar um user_input vazio no front.
+            if fields:
+                yield _sse({"type": "user_input", "fields": fields})
 
             # Drain the run generator to completion before returning.
             # If we abandon it here, Python throws GeneratorExit into the agno
@@ -137,11 +141,35 @@ async def chat_continue(req: ContinueRequest) -> StreamingResponse:
         raise HTTPException(status_code=400, detail="No paused run to continue")
 
     requirements = paused_state["requirements"]
+    decisions_by_call_id = {d.tool_call_id: d.decision for d in req.decisions}
+
+    # Tudo-ou-nada: agno rejeita (em silêncio) toda confirmação que continue
+    # sem decisão (`confirmed=None` cai na lane de rejeição). Não permite
+    # continuar com aprovação pendente sem decisão correspondente.
+    missing = [
+        r.tool_execution.tool_name
+        for r in requirements
+        if r.tool_execution is not None
+        and r.needs_confirmation
+        and r.tool_execution.tool_call_id not in decisions_by_call_id
+    ]
+    if missing:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Aprovação pendente para: {', '.join(missing)}",
+        )
+
     for req_item in requirements:
         if req_item.user_input_schema:
             for field in req_item.user_input_schema:
                 if field.name in req.field_values:
                     field.value = req.field_values[field.name]
+        elif req_item.tool_execution is not None and req_item.needs_confirmation:
+            decision = decisions_by_call_id[req_item.tool_execution.tool_call_id]
+            if decision == "approve":
+                req_item.confirm()
+            else:
+                req_item.reject()
 
     run_id = paused_state["run_id"]
     session_id = paused_state["session_id"]
@@ -163,6 +191,6 @@ async def chat_continue(req: ContinueRequest) -> StreamingResponse:
         # Se o próprio continue pausar de novo (novo get_user_input),
         # stream_run_events já sobrescreveu o slot com objeto novo — não limpar.
         if paused_state["requirements"] is requirements:
-            _reset_paused_state()
+            reset_paused_state()
 
     return StreamingResponse(event_generator(), media_type="text/event-stream")

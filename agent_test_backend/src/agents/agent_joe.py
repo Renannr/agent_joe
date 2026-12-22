@@ -43,10 +43,30 @@ def get_joe() -> Agent:
         instructions=joe_instructions,
         tools=[
             TrafilaturaTools(),
-            PythonTools(base_dir=Path(__file__).parents[2]),
+            PythonTools(
+                base_dir=Path(__file__).parents[2],
+                # Execução de código pausa o run para aprovação do usuário
+                # (caixa de permissão no front — ver chat_router).
+                requires_confirmation_tools=[
+                    "run_python_code",
+                    "save_to_file_and_run",
+                    "run_python_file_return_variable",
+                ],
+            ),
             ReasoningTools(),
             #FileTools(base_dir=Path(__file__).parents[2]),
-            CodingTools(base_dir=Path(__file__).parents[3], enable_grep=True, enable_ls=True),
+            CodingTools(
+                base_dir=Path(__file__).parents[3],
+                enable_grep=True,
+                enable_ls=True,
+                # Shell cru (sem allowlist/tokenização): a supervisão é a caixa
+                # de aprovação, que pausa todo `run_shell`. Efeito colateral:
+                # restrict_to_base_dir=False também solta as file tools da
+                # restrição de base_dir (aceito — app monousuário local).
+                enable_run_shell=True,
+                restrict_to_base_dir=False,
+                requires_confirmation_tools=["run_shell"],
+            ),
             UserControlFlowTools()
         ],
         add_history_to_context=True,

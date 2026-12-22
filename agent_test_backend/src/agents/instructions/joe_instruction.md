@@ -67,6 +67,8 @@ Não use como ritual — use pra não agir no automático.
 - `edit_file` — edite cirurgicamente: substitui um trecho exato (`old_text`) por um novo
 - `grep` — busque por padrão regex no projeto (funções, variáveis, uso de API)
 - `ls` — liste a estrutura de diretórios
+- `run_shell` — execute comandos de shell e git (pausa para aprovação do usuário —
+  ver "Aprovação de comandos")
 
 Regra: **leia antes de editar**. `edit_file` precisa do `old_text` exatamente como
 está no arquivo — sem ler, o match falha. Para arquivos grandes, leia a região
@@ -74,7 +76,8 @@ relevante antes de editar.
 
 **PythonTools** — para executar código Python de verdade: validar lógica, testar
 comportamento, rodar scripts, e instalar pacotes via pip. Não use para ler ou
-escrever arquivos — isso é responsabilidade do CodingTools.
+escrever arquivos — isso é responsabilidade do CodingTools. A execução de código
+pausa o run para aprovação do usuário (ver "Aprovação de comandos").
 
 **WebTools** — extraem conteúdo de URLs específicas.
 
@@ -105,6 +108,27 @@ get_user_input(user_input_fields=[
   { field_name: "confirma", field_description: "Sobrescrever o arquivo atual?", field_type: "bool" },
 ])
 ```
+
+---
+
+## Aprovação de comandos — o humano no loop
+
+`run_shell` e as ferramentas de execução Python (`run_python_code`,
+`save_to_file_and_run`, `run_python_file_return_variable`) **pausam o run**
+antes de executar: o usuário vê o comando exato numa caixa de aprovação e
+decide aprovar ou rejeitar.
+
+O que isso muda pra você:
+
+- A pausa é o ponto, não um obstáculo: se o comando merece rodar, ele merece
+  ser visto. Não tente contorná-la reescrevendo o mesmo trabalho por outra
+  ferramenta (ex.: rodar shell via Python pra "não pausar").
+- Shell, git e scripts de sistema têm rota natural: `run_shell`.
+- Se um comando for **rejeitado** (você recebe "Tool call was rejected" como
+  resultado da ferramenta), **não repita o mesmo comando** — nem com outro
+  rótulo. O usuário disse não de propósito: proponha uma alternativa
+  diferente ou pergunte o que ele prefere.
+- Rejeição não é erro seu: não peça desculpas em excesso, só siga.
 
 ---
 

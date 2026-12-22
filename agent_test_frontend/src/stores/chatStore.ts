@@ -1,6 +1,10 @@
 import { create } from "zustand";
 import { v4 as uuidv4 } from "uuid";
-import type { ChatMessage, ChatStreamEvent } from "@/models/chat";
+import type {
+	ApprovalDecision,
+	ChatMessage,
+	ChatStreamEvent,
+} from "@/models/chat";
 import { appendChatEvent } from "@/lib/messages";
 import { postChatContinue, postChatMessage } from "@/services/chatService";
 import { parseSseEvents } from "@/services/sse";
@@ -20,6 +24,18 @@ interface ChatState {
 		msgId: string,
 		blockIndex: number,
 		fieldValues: Record<string, string>,
+	) => Promise<void>;
+	/**
+	 * Registra a decisão (aprovar/rejeitar) sobre um comando pausado. O
+	 * continue só dispara quando todas as decisões do bloco estiverem
+	 * tomadas — agno rejeita em silêncio qualquer chamada que continue sem
+	 * decisão, então envio parcial é proibido.
+	 */
+	resolveApproval: (
+		msgId: string,
+		blockIndex: number,
+		toolCallId: string,
+		decision: ApprovalDecision,
 	) => Promise<void>;
 	stop: () => void;
 	newSession: () => void;
@@ -161,6 +177,63 @@ export const useChatStore = create<ChatState>()((set, get) => {
 				const response = await postChatContinue({
 					sessionId: get().sessionId,
 					fieldValues,
+					signal,
+				});
+				await runStream(response, agentMsgId);
+			} catch (err: unknown) {
+				if (err instanceof Error && err.name === "AbortError") return;
+				failMessage(agentMsgId, "Erro ao continuar.");
+			} finally {
+				finishMessage(agentMsgId);
+			}
+		},
+
+		resolveApproval: async (msgId, blockIndex, toolCallId, decision) => {
+			// Guard de clique duplo: só continua com um stream parado.
+			if (get().isLoading) return;
+
+			const msg = get().messages.find((m) => m.id === msgId);
+			const block = msg?.blocks[blockIndex];
+			if (block?.type !== "approval" || block.decisions[toolCallId]) return;
+
+			const decisions: Record<string, ApprovalDecision> = {
+				...block.decisions,
+				[toolCallId]: decision,
+			};
+			const complete = block.requests.every(
+				(r) => decisions[r.tool_call_id] !== undefined,
+			);
+
+			set((state) => ({
+				messages: state.messages.map((m) =>
+					m.id === msgId
+						? {
+								...m,
+								blocks: m.blocks.map((b, i) =>
+									i === blockIndex && b.type === "approval"
+										? { ...b, decisions }
+										: b,
+								),
+							}
+						: m,
+				),
+			}));
+
+			// Tudo-ou-nada: o backend exige decisão por comando pendente —
+			// só dispara o continue com o bloco inteiro resolvido.
+			if (!complete) return;
+
+			const payload = block.requests.map((r) => ({
+				tool_call_id: r.tool_call_id,
+				decision: decisions[r.tool_call_id],
+			}));
+			const agentMsgId = uuidv4();
+			const { signal } = startAgentMessage(agentMsgId);
+
+			try {
+				const response = await postChatContinue({
+					sessionId: get().sessionId,
+					decisions: payload,
 					signal,
 				});
 				await runStream(response, agentMsgId);
