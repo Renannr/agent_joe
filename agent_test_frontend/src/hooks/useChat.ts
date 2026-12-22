@@ -31,7 +31,7 @@ export function useChat() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
-  const sessionId = useRef<string>(uuidv4());
+  const [sessionId, setSessionId] = useState<string>(() => uuidv4());
 
   const processStream = useCallback(async (
     response: Response,
@@ -147,7 +147,7 @@ export function useChat() {
       const response = await fetch(`${baseUrl}/api/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: text.trim(), session_id: sessionId.current }),
+        body: JSON.stringify({ message: text.trim(), session_id: sessionId }),
         signal: abortRef.current.signal,
       });
 
@@ -175,7 +175,7 @@ export function useChat() {
       );
       setIsLoading(false);
     }
-  }, [isLoading, processStream]);
+  }, [isLoading, processStream, sessionId]);
 
   const continueWithInput = useCallback(async (
     msgId: string,
@@ -212,7 +212,7 @@ export function useChat() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          session_id: sessionId.current,
+          session_id: sessionId,
           field_values: fieldValues,
         }),
         signal: abortRef.current.signal,
@@ -242,11 +242,25 @@ export function useChat() {
       );
       setIsLoading(false);
     }
-  }, [isLoading, processStream]);
+  }, [isLoading, processStream, sessionId]);
 
   const stop = useCallback(() => {
     abortRef.current?.abort();
   }, []);
 
-  return { messages, isLoading, sendMessage, continueWithInput, stop };
+  // Starts a fresh conversation: new session id, empty chat.
+  const newSession = useCallback(() => {
+    abortRef.current?.abort();
+    setSessionId(uuidv4());
+    setMessages([]);
+  }, []);
+
+  // Replaces the current conversation with a loaded history (session switch).
+  const loadSession = useCallback((id: string, history: ChatMessage[]) => {
+    abortRef.current?.abort();
+    setSessionId(id);
+    setMessages(history);
+  }, []);
+
+  return { messages, isLoading, sendMessage, continueWithInput, stop, sessionId, newSession, loadSession };
 }
