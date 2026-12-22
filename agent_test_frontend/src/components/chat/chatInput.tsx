@@ -42,7 +42,7 @@ export default function ChatInput({
 					rows={1}
 					className={cn(
 						"resize-none font-mono text-sm rounded-xl",
-						"min-h-[42px] max-h-40 overflow-y-auto",
+						"min-h-10.5 max-h-40 overflow-y-auto",
 					)}
 				/>
 				{isLoading ? (

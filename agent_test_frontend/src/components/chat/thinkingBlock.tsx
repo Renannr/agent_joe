@@ -20,7 +20,7 @@ export default function ThinkingBlock({
 				{isStreaming ? "pensando..." : "pensamento"}
 			</button>
 			{open && (
-				<p className="mt-1 text-xs text-muted-foreground font-mono leading-relaxed whitespace-pre-wrap [overflow-wrap:anywhere] border-l border-border pl-2">
+				<p className="mt-1 text-xs text-muted-foreground font-mono leading-relaxed whitespace-pre-wrap wrap-anywhere border-l border-border pl-2">
 					{content}
 				</p>
 			)}

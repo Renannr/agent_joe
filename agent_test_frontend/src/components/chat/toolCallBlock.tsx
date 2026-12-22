@@ -100,7 +100,7 @@ export default function ToolCallBlock({
 									aria-hidden="true"
 								>
 									<span
-										className={`mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full ${
+										className={`mt-1.25 h-1.5 w-1.5 shrink-0 rounded-full ${
 											isLast && shimmer
 												? "animate-pulse bg-foreground/80"
 												: "bg-muted-foreground/60"

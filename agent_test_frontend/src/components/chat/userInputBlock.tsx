@@ -98,7 +98,7 @@ export default function UserInputBlock({
 								}
 							}}
 							rows={1}
-							className="resize-none bg-background border border-border rounded-lg px-3 py-1.5 text-sm font-mono text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-border min-h-[34px] max-h-24 overflow-y-auto"
+							className="resize-none bg-background border border-border rounded-lg px-3 py-1.5 text-sm font-mono text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-border min-h-8.5 max-h-24 overflow-y-auto"
 						/>
 					)}
 				</div>
