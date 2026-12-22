@@ -1,12 +1,15 @@
 import { create } from "zustand";
 import { v4 as uuidv4 } from "uuid";
-import type { ChatMessage } from "@/models/chat";
+import type { ChatMessage, ChatStreamEvent } from "@/models/chat";
 import { appendChatEvent } from "@/lib/messages";
 import { postChatContinue, postChatMessage } from "@/services/chatService";
 import { parseSseEvents } from "@/services/sse";
 
 // Fora do store: não é estado renderizado, só controla o stream atual.
 let abortController: AbortController | null = null;
+
+/** Intervalo máximo entre dois renders durante o streaming (ms). */
+const STREAM_FLUSH_MS = 80;
 
 interface ChatState {
 	messages: ChatMessage[];
@@ -24,17 +27,41 @@ interface ChatState {
 }
 
 export const useChatStore = create<ChatState>()((set, get) => {
-	/** Consome o stream SSE e atualiza os blocos da mensagem do agente. */
+	/**
+	 * Consome o stream SSE e atualiza os blocos da mensagem do agente.
+	 * Os eventos são coalescidos em janelas de STREAM_FLUSH_MS: um render
+	 * por janela em vez de um por token. Sem isso, ~60 renders/s saturam a
+	 * main thread (markdown reparseia a cada render) e o React junta os
+	 * updates acumulados em pintas espaçadas — o texto aparece em blocos.
+	 */
 	const runStream = async (response: Response, agentMsgId: string) => {
 		if (!response.body) throw new Error("No response body");
-		for await (const event of parseSseEvents(response.body)) {
+		let pending: ChatStreamEvent[] = [];
+		let flushTimer: ReturnType<typeof setTimeout> | null = null;
+
+		const flush = () => {
+			flushTimer = null;
+			if (pending.length === 0) return;
+			const events = pending;
+			pending = [];
 			set((state) => ({
 				messages: state.messages.map((msg) =>
 					msg.id === agentMsgId
-						? { ...msg, blocks: appendChatEvent(msg.blocks, event) }
+						? { ...msg, blocks: events.reduce(appendChatEvent, msg.blocks) }
 						: msg,
 				),
 			}));
+		};
+
+		try {
+			for await (const event of parseSseEvents(response.body)) {
+				pending.push(event);
+				flushTimer ??= setTimeout(flush, STREAM_FLUSH_MS);
+			}
+		} finally {
+			// Fecha a janela pendente (fim do stream ou abort) — nada se perde.
+			if (flushTimer !== null) clearTimeout(flushTimer);
+			flush();
 		}
 	};
 

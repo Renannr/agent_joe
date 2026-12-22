@@ -8,14 +8,18 @@ import UserMessage from "./userMessage";
 
 /**
  * Lista de mensagens: bolha do usuário à direita, blocos do agente à
- * esquerda. O sentinel de scroll é comportamento de view (useAutoScroll).
+ * esquerda. O acompanhamento de scroll é comportamento de view
+ * (useAutoScroll sobre o container com overflow).
  */
 export default function MessageList({
 	messages,
+	isLoading,
 	onUserInputSubmit,
 	onUserInputCancel,
 }: {
 	messages: ChatMessage[];
+	/** Há um stream em andamento — define o modo de scroll. */
+	isLoading?: boolean;
 	onUserInputSubmit: (
 		msgId: string,
 		blockIndex: number,
@@ -23,11 +27,11 @@ export default function MessageList({
 	) => void;
 	onUserInputCancel: (msgId: string, blockIndex: number) => void;
 }) {
-	const bottomRef = useAutoScroll(messages);
+	const containerRef = useAutoScroll(messages, isLoading);
 	const lastAgentIdx = lastAgentIndex(messages);
 
 	return (
-		<div className="flex-1 overflow-y-auto px-4 py-6">
+		<div ref={containerRef} className="flex-1 overflow-y-auto px-4 py-6">
 			<div className="max-w-3xl mx-auto flex flex-col gap-4">
 				{messages.length === 0 && (
 					<p className="text-center text-muted-foreground text-sm mt-24 select-none">
@@ -64,8 +68,6 @@ export default function MessageList({
 						)}
 					</div>
 				))}
-
-				<div ref={bottomRef} />
 			</div>
 		</div>
 	);

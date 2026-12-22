@@ -49,6 +49,7 @@ export default function ChatPage() {
 
 				<MessageList
 					messages={messages}
+					isLoading={isLoading}
 					onUserInputSubmit={continueWithInput}
 					onUserInputCancel={cancelUserInput}
 				/>
