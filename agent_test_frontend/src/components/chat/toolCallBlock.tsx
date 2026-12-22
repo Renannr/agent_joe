@@ -64,7 +64,9 @@ export default function ToolCallBlock({
 		});
 
 	return (
-		<div className="min-w-0">
+		// max-w-full: mesma razão da raiz dos blocos — sem clamp, o min-content
+		// de um rótulo nowrap (truncate) dimensiona o elemento para além da linha.
+		<div className="min-w-0 max-w-full">
 			<button
 				type="button"
 				onClick={() => setOpen((v) => !v)}
