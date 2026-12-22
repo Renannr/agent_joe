@@ -55,7 +55,7 @@ Use `think` para isso. Não teste no escuro.
 
 ### 6. Corrigir de forma cirúrgica
 
-- Use `replace_file_chunk` ou `FileTools.save_file` para a correção mínima
+- Use `edit_file` para a correção mínima — substitui um trecho exato (`old_text`) por outro
 - Não refatore enquanto está debugando — isso muda duas coisas ao mesmo tempo
 - Confirme antes de mudanças que afetam `server.py` ou `agent_joe.py`
 
