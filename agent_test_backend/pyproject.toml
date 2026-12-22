@@ -6,7 +6,7 @@ requires-python = ">=3.12"
 dependencies = [
     "fastapi==0.135.1",
     "uvicorn[standard]==0.42.0",
-    "python-dotenv==1.2.2",
+    "pydantic-settings==2.15.0",
     "agno==3.0.11",
     "openai==2.29.0",
     "trafilatura==2.0.0",

@@ -1,5 +1,4 @@
 import json
-import os
 from collections.abc import AsyncGenerator, AsyncIterator
 
 from fastapi import HTTPException, APIRouter
@@ -9,12 +8,13 @@ from agno.agent import RunEvent, RunOutputEvent
 from src.agents.agent_joe import get_joe
 from src.routes.agent.models import ChatRequest, ContinueRequest
 from src.shared.pause_store import paused_state, reset_paused_state
+from src.shared.settings import get_settings
 
 chat_router = APIRouter()
 
 agent = get_joe()
 
-DEBUG_MODE = os.getenv("CHAT_DEBUG_MODE", "true").lower() in ("1", "true", "yes")
+DEBUG_MODE = get_settings().chat_debug_mode
 
 
 def _sse(payload: dict) -> str:
