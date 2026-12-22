@@ -1,5 +1,6 @@
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { memo } from "react";
 import { getMessageActions } from "@/lib/actions";
 import { type MessageBlock } from "@/models/chat";
 import ThinkingBlock from "./thinkingBlock";
@@ -12,8 +13,13 @@ import TypingDots from "./typingDots";
  * viram uma linha do tempo de ações posicionada no primeiro grupo
  * (derivação pura em lib/actions.ts); pensamentos que antecedem
  * chamadas viajam para dentro do elemento de ações.
+ *
+ * Memo: as mensagens antigas recebem props estáveis (o array de blocos
+ * não muda e os callbacks vêm de useChatSession com useCallback([])),
+ * então nem re-renderizam enquanto outra mensagem faz streaming — sem
+ * isso, cada token reparseava o markdown da conversa inteira.
  */
-export default function MessageBlocks({
+function MessageBlocks({
 	blocks,
 	isStreaming,
 	msgId,
@@ -129,3 +135,5 @@ export default function MessageBlocks({
 		</div>
 	);
 }
+
+export default memo(MessageBlocks);
