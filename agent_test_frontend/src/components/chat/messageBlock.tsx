@@ -1,0 +1,120 @@
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import { getMessageActions } from "@/lib/actions";
+import { type MessageBlock } from "@/models/chat";
+import ThinkingBlock from "./thinkingBlock";
+import ToolCallBlock from "./toolCallBlock";
+import UserInputBlock from "./userInputBlock";
+import TypingDots from "./typingDots";
+
+/**
+ * Dispatcher de blocos de uma mensagem do agente. Todas as tool calls
+ * viram uma linha do tempo de ações posicionada no primeiro grupo
+ * (derivação pura em lib/actions.ts); pensamentos que antecedem
+ * chamadas viajam para dentro do elemento de ações.
+ */
+export default function MessageBlocks({
+	blocks,
+	isStreaming,
+	msgId,
+	isLatestAgent,
+	onUserInputSubmit,
+	onUserInputCancel,
+}: {
+	blocks: MessageBlock[];
+	isStreaming?: boolean;
+	msgId: string;
+	/** Esta mensagem é a última do agente na conversa (a "principal"). */
+	isLatestAgent?: boolean;
+	onUserInputSubmit: (
+		msgId: string,
+		blockIndex: number,
+		fieldValues: Record<string, string>,
+	) => void;
+	onUserInputCancel: (msgId: string, blockIndex: number) => void;
+}) {
+	const { groups, firstToolIdx, shimmer } = getMessageActions(blocks, isStreaming);
+
+	return (
+		<div className="flex flex-col gap-1.5 items-start min-w-0">
+			{blocks.map((block, i) => {
+				if (block.type === "thinking") {
+					// Pensamento que antecede tool calls vive dentro do "ações".
+					if (blocks[i + 1]?.type === "tool_call_group") return null;
+					return (
+						<ThinkingBlock
+							key={i}
+							content={block.content}
+							isStreaming={isStreaming}
+						/>
+					);
+				}
+
+				if (block.type === "tool_call_group") {
+					if (i !== firstToolIdx) return null;
+					return (
+						<ToolCallBlock
+							key={i}
+							groups={groups}
+							shimmer={shimmer}
+							defaultOpen={isStreaming || isLatestAgent}
+						/>
+					);
+				}
+
+				if (block.type === "user_input") {
+					return (
+						<UserInputBlock
+							key={i}
+							fields={block.fields}
+							answered={block.answered}
+							onSubmit={(fieldValues) =>
+								onUserInputSubmit(msgId, i, fieldValues)
+							}
+							onCancel={() => onUserInputCancel(msgId, i)}
+						/>
+					);
+				}
+
+				if (block.type === "response") {
+					return (
+						<div
+							key={i}
+							className="text-sm leading-relaxed [overflow-wrap:anywhere] min-w-0"
+						>
+							{block.content ? (
+								<div className="prose prose-sm max-w-none">
+									<ReactMarkdown
+										remarkPlugins={[remarkGfm]}
+										skipHtml
+										components={{
+											table: ({ node, ...props }) => (
+												<div className="overflow-x-auto">
+													<table {...props} />
+												</div>
+											),
+											a: ({ node, ...props }) => (
+												<a {...props} target="_blank" rel="noreferrer" />
+											),
+										}}
+									>
+										{block.content}
+									</ReactMarkdown>
+								</div>
+							) : isStreaming && i === blocks.length - 1 ? (
+								<TypingDots />
+							) : null}
+						</div>
+					);
+				}
+
+				return null;
+			})}
+
+			{isStreaming &&
+				!blocks.some((b) => b.type === "response" && b.content) && (
+					<TypingDots />
+				)}
+		</div>
+	);
+}

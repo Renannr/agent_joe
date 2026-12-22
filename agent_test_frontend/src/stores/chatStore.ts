@@ -1,0 +1,158 @@
+import { create } from "zustand";
+import { v4 as uuidv4 } from "uuid";
+import type { ChatMessage } from "@/models/chat";
+import { appendChatEvent } from "@/lib/messages";
+import { postChatContinue, postChatMessage } from "@/services/chatService";
+import { parseSseEvents } from "@/services/sse";
+
+// Fora do store: não é estado renderizado, só controla o stream atual.
+let abortController: AbortController | null = null;
+
+interface ChatState {
+	messages: ChatMessage[];
+	isLoading: boolean;
+	sessionId: string;
+	sendMessage: (text: string) => Promise<void>;
+	continueWithInput: (
+		msgId: string,
+		blockIndex: number,
+		fieldValues: Record<string, string>,
+	) => Promise<void>;
+	stop: () => void;
+	newSession: () => void;
+	loadSession: (id: string, history: ChatMessage[]) => void;
+}
+
+export const useChatStore = create<ChatState>()((set, get) => {
+	/** Consome o stream SSE e atualiza os blocos da mensagem do agente. */
+	const runStream = async (response: Response, agentMsgId: string) => {
+		if (!response.body) throw new Error("No response body");
+		for await (const event of parseSseEvents(response.body)) {
+			set((state) => ({
+				messages: state.messages.map((msg) =>
+					msg.id === agentMsgId
+						? { ...msg, blocks: appendChatEvent(msg.blocks, event) }
+						: msg,
+				),
+			}));
+		}
+	};
+
+	/** Cria a mensagem vazia do agente, liga o loading e o AbortController. */
+	const startAgentMessage = (agentMsgId: string): AbortController => {
+		const agentMsg: ChatMessage = {
+			id: agentMsgId,
+			role: "agent",
+			blocks: [],
+			isStreaming: true,
+		};
+		set((state) => ({ messages: [...state.messages, agentMsg], isLoading: true }));
+		abortController = new AbortController();
+		return abortController;
+	};
+
+	const failMessage = (agentMsgId: string, errorMessage: string) => {
+		set((state) => ({
+			messages: state.messages.map((msg) =>
+				msg.id === agentMsgId
+					? {
+							...msg,
+							blocks: [{ type: "response", content: errorMessage }],
+							isStreaming: false,
+						}
+					: msg,
+			),
+		}));
+	};
+
+	const finishMessage = (agentMsgId: string) => {
+		set((state) => ({
+			messages: state.messages.map((msg) =>
+				msg.id === agentMsgId ? { ...msg, isStreaming: false } : msg,
+			),
+			isLoading: false,
+		}));
+	};
+
+	return {
+		messages: [],
+		isLoading: false,
+		sessionId: uuidv4(),
+
+		sendMessage: async (text) => {
+			const trimmed = text.trim();
+			if (!trimmed || get().isLoading) return;
+
+			const userMsg: ChatMessage = {
+				id: uuidv4(),
+				role: "user",
+				blocks: [{ type: "response", content: trimmed }],
+			};
+			const agentMsgId = uuidv4();
+			set((state) => ({ messages: [...state.messages, userMsg] }));
+			const { signal } = startAgentMessage(agentMsgId);
+
+			try {
+				const response = await postChatMessage({
+					message: trimmed,
+					sessionId: get().sessionId,
+					signal,
+				});
+				await runStream(response, agentMsgId);
+			} catch (err: unknown) {
+				if (err instanceof Error && err.name === "AbortError") return;
+				failMessage(agentMsgId, "Erro ao conectar com o servidor.");
+			} finally {
+				finishMessage(agentMsgId);
+			}
+		},
+
+		continueWithInput: async (msgId, blockIndex, fieldValues) => {
+			// Marca o bloco de input como respondido.
+			set((state) => ({
+				messages: state.messages.map((msg) => {
+					if (msg.id !== msgId) return msg;
+					const blocks = [...msg.blocks];
+					const block = blocks[blockIndex];
+					if (block?.type === "user_input") {
+						blocks[blockIndex] = { ...block, answered: true };
+					}
+					return { ...msg, blocks };
+				}),
+			}));
+
+			const agentMsgId = uuidv4();
+			const { signal } = startAgentMessage(agentMsgId);
+
+			try {
+				const response = await postChatContinue({
+					sessionId: get().sessionId,
+					fieldValues,
+					signal,
+				});
+				await runStream(response, agentMsgId);
+			} catch (err: unknown) {
+				if (err instanceof Error && err.name === "AbortError") return;
+				failMessage(agentMsgId, "Erro ao continuar.");
+			} finally {
+				finishMessage(agentMsgId);
+			}
+		},
+
+		stop: () => {
+			abortController?.abort();
+		},
+
+		// Começa uma conversa nova: id de sessão novo, chat vazio.
+		newSession: () => {
+			abortController?.abort();
+			set({ sessionId: uuidv4(), messages: [] });
+		},
+
+		// Substitui a conversa atual por um histórico carregado (troca de sessão).
+		loadSession: (id, history) => {
+			abortController?.abort();
+			set({ sessionId: id, messages: history });
+		},
+	};
+});

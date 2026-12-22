@@ -1,0 +1,32 @@
+export type MessageRole = "user" | "agent";
+
+export interface ToolCall {
+	tool_name: string;
+	arguments?: Record<string, unknown>;
+}
+
+export interface UserInputField {
+	field_name: string;
+	field_description: string;
+	field_type: string;
+}
+
+export type MessageBlock =
+	| { type: "thinking"; content: string }
+	| { type: "response"; content: string }
+	| { type: "tool_call_group"; tools: ToolCall[] }
+	| { type: "user_input"; fields: UserInputField[]; answered: boolean };
+
+export interface ChatMessage {
+	id: string;
+	role: MessageRole;
+	blocks: MessageBlock[];
+	isStreaming?: boolean;
+}
+
+/** Evento do stream SSE de /api/chat e /api/chat/continue. */
+export type ChatStreamEvent =
+	| { type: "thinking"; content?: string }
+	| { type: "response"; content?: string }
+	| { type: "tool_call"; tool_name: string; arguments?: Record<string, unknown> }
+	| { type: "user_input"; fields?: UserInputField[] };
