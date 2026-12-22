@@ -64,7 +64,7 @@ export default function MessageBlocks({
 					return (
 						<div
 							key={i}
-							className="rounded-2xl rounded-bl-sm px-4 py-2.5 text-sm leading-relaxed [overflow-wrap:anywhere] min-w-0 bg-secondary text-foreground border border-border"
+							className="text-sm leading-relaxed [overflow-wrap:anywhere] min-w-0"
 						>
 							{block.content ? (
 								<div className="prose prose-sm max-w-none">
@@ -97,9 +97,7 @@ export default function MessageBlocks({
 
 			{isStreaming &&
 				!blocks.some((b) => b.type === "response" && b.content) && (
-					<div className="rounded-2xl rounded-bl-sm px-4 py-2.5 bg-secondary border border-border">
-						<TypingDots />
-					</div>
+					<TypingDots />
 				)}
 		</div>
 	);
