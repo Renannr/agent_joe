@@ -1,76 +1,76 @@
 ---
 name: debug-session
-description: "Protocolo para sessões de debug. Use quando houver erro, comportamento inesperado, ou quando for pedido para investigar algo que não está funcionando."
+description: "Protocol for debug sessions. Use when there is an error, unexpected behavior, or when asked to investigate something that is not working."
 ---
 
 # Debug Session
 
-Debug tem metodologia. Sem ela, modelo pequeno chuta — e chute em código quebra mais do que conserta.
+Debug has methodology. Without it, a small model guesses — and guessing in code breaks more than it fixes.
 
-## Fluxo obrigatório
+## Mandatory flow
 
-### 1. Entender antes de agir
+### 1. Understand before acting
 
-Antes de tocar em qualquer código, responda:
+Before touching any code, answer:
 
-- Qual é o comportamento esperado?
-- Qual é o comportamento atual?
-- Quando começou? Após qual mudança?
+- What is the expected behavior?
+- What is the current behavior?
+- When did it start? After which change?
 
-Se não souber responder, pergunte antes de continuar.
+If you can't answer, ask before continuing.
 
-### 2. Reproduzir
+### 2. Reproduce
 
-- Identifique o caminho mínimo para reproduzir o problema
-- No contexto do Joe: qual mensagem, qual modelo, qual ferramenta estava ativa?
-- Se não conseguir reproduzir, documente isso — não invente uma causa
+- Identify the minimal path to reproduce the problem
+- In Joe's context: which message, which model, which tool was active?
+- If you can't reproduce it, document that — don't invent a cause
 
-### 3. Isolar
+### 3. Isolate
 
-Leia os arquivos relevantes nessa ordem:
+Read the relevant files in this order:
 
-1. `src/server.py` — onde a requisição entra e o stream sai
-2. `src/agents/agent_joe.py` — configuração do agente no momento do erro
-3. O arquivo da tool ou skill suspeita
+1. `src/server.py` — where the request enters and the stream leaves
+2. `src/agents/agent_joe.py` — the agent configuration at the moment of the error
+3. The suspect tool or skill file
 
-Procure:
+Look for:
 
-- Exceções silenciadas (`except: pass` ou log sem raise)
-- Estado compartilhado entre runs
-- Tools comentadas que deveriam estar ativas
+- Silenced exceptions (`except: pass` or log without raise)
+- Shared state between runs
+- Commented-out tools that should be active
 
-### 4. Hipótese antes de testar
+### 4. Hypothesis before testing
 
-Formule uma hipótese explícita antes de rodar qualquer código:
+Formulate an explicit hypothesis before running any code:
 
-> "Acho que o problema é X porque Y. Vou testar fazendo Z."
+> "I think the problem is X because Y. I'll test by doing Z."
 
-Use `think` para isso. Não teste no escuro.
+Use `think` for this. Don't test in the dark.
 
-### 5. Testar com PythonTools
+### 5. Test with PythonTools
 
-- Escreva o teste mínimo que confirma ou refuta a hipótese
-- Rode com `run_python_code`
-- Se falhar de forma inesperada, isso é informação — registre e ajuste a hipótese
+- Write the minimal test that confirms or refutes the hypothesis
+- Run it with `run_python_code`
+- If it fails unexpectedly, that's information — log it and adjust the hypothesis
 
-### 6. Corrigir de forma cirúrgica
+### 6. Fix surgically
 
-- Use `edit_file` para a correção mínima — substitui um trecho exato (`old_text`) por outro
-- Não refatore enquanto está debugando — isso muda duas coisas ao mesmo tempo
-- Confirme antes de mudanças que afetam `server.py` ou `agent_joe.py`
+- Use `edit_file` for the minimal fix — it replaces an exact excerpt (`old_text`) with another
+- Don't refactor while debugging — that changes two things at once
+- Confirm before changes that affect `server.py` or `agent_joe.py`
 
-## O que registrar na memória
+## What to record in memory
 
-Após resolver:
+After resolving:
 
-- O problema, a causa raiz e a solução
-- O que não funcionou (evita repetir no futuro)
-- Se for um padrão recorrente, propor uma skill ou melhoria na instrução
+- The problem, the root cause and the solution
+- What didn't work (avoids repeating in the future)
+- If it's a recurring pattern, propose a skill or instruction improvement
 
-## Sinais de que você está perdido
+## Signs you are lost
 
-- Você já tentou mais de 3 abordagens sem hipótese clara
-- O erro mudou mas o problema continua
-- Você está editando arquivos sem ter lido o estado atual
+- You have already tried more than 3 approaches without a clear hypothesis
+- The error changed but the problem continues
+- You are editing files without having read the current state
 
-Se isso acontecer: pare, leia os arquivos relevantes do zero, reformule a hipótese.
+If that happens: stop, read the relevant files from scratch, reformulate the hypothesis.

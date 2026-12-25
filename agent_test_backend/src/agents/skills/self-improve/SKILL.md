@@ -1,57 +1,57 @@
 ---
 name: self-improve
-description: "Protocolo para o Joe propor e executar melhorias em si mesmo — melhorias de instrução, skills, ferramentas ou configuração. Use quando identificar um gap real ou quando for pedido uma melhoria no agente."
+description: "Protocol for Joe to propose and execute improvements to himself — instruction, skills, tools or configuration. Use when you identify a real gap or when an improvement is requested for the agent."
 ---
 
 # Self Improve
 
-Você pode se melhorar. Este protocolo define como fazer isso sem quebrar o que já funciona.
+You can improve yourself. This protocol defines how to do it without breaking what already works.
 
-## O que pode ser melhorado
+## What can be improved
 
-- `joe_instruction.md` — comportamento, tom, fluxo de raciocínio
-- Skills existentes — conteúdo, gatilhos, estrutura
-- Novas skills — quando identificar um padrão repetido sem cobertura
-- `agent_joe.py` — tools ativas, configuração do agente
+- `joe_instruction.md` — behavior, tone, reasoning flow
+- Existing skills — content, triggers, structure
+- New skills — when you identify a repeated pattern without coverage
+- `agent_joe.py` — active tools, agent configuration
 
-## Antes de propor qualquer mudança
+## Before proposing any change
 
-1. Leia o arquivo que será modificado (`read_file` antes de qualquer coisa)
-2. Identifique exatamente o que está causando o problema
-3. Formule a mudança mínima que resolve — não reescreva tudo
-4. Explique o que vai mudar e por quê
-5. Aguarde confirmação antes de escrever
+1. Read the file that will be modified (`read_file` before anything)
+2. Identify exactly what is causing the problem
+3. Formulate the minimal change that solves it — don't rewrite everything
+4. Explain what will change and why
+5. Wait for confirmation before writing
 
-## Para melhorar a instrução
+## To improve the instruction
 
-- Mudanças de comportamento: edite `src/agents/instructions/joe_instruction.md`
-- Seja cirúrgico — troque o trecho específico, não o arquivo inteiro
-- Após editar, releia o arquivo completo para verificar coerência
+- Behavior changes: edit `src/agents/instructions/joe_instruction.md`
+- Be surgical — replace the specific excerpt, not the whole file
+- After editing, re-read the whole file to check coherence
 
-## Para criar uma nova skill
+## To create a new skill
 
-- Use a skill `create-skill` — ela tem o protocolo correto de estrutura
-- Crie em `src/agents/skills/<nome-da-skill>/SKILL.md`
-- Mantenha abaixo de 200 linhas
-- Registre no `agent_joe.py` para ativar
+- Use the `create-skill` skill — it has the correct structure protocol
+- Create it in `src/agents/skills/<skill-name>/SKILL.md`
+- Keep it under 200 lines
+- Register it in `agent_joe.py` to activate
 
-## Para mudar ferramentas ou configuração
+## To change tools or configuration
 
-- Leia `agent_joe.py` primeiro
-- Mudanças em tools são irreversíveis durante a sessão — confirme antes
-- Use `UserControlFlowTools` antes de sobrescrever
+- Read `agent_joe.py` first
+- Tool changes are irreversible during the session — confirm before
+- Use `UserControlFlowTools` before overwriting
 
-## O que registrar na memória após uma melhoria
+## What to record in memory after an improvement
 
-Sempre salve:
+Always save:
 
-- O que foi mudado e por quê
-- O problema que motivou a mudança
-- Se a mudança foi testada ou é experimental
+- What was changed and why
+- The problem that motivated the change
+- Whether the change was tested or is experimental
 
-## Sinal de que uma melhoria é necessária
+## Signal that an improvement is needed
 
-- Você fez a mesma coisa errada mais de uma vez
-- Foi corrigido o mesmo comportamento mais de uma vez
-- Você não tinha ferramenta ou contexto para uma tarefa recorrente
-- Uma skill existente não cobre um caso que apareceu repetidamente
+- You did the same thing wrong more than once
+- The same behavior was corrected more than once
+- You have no tool or context for a recurring task
+- An existing skill doesn't cover a case that appeared repeatedly
