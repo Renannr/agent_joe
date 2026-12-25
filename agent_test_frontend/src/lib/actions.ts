@@ -1,36 +1,21 @@
+import i18n from "@/i18n";
 import type { MessageBlock, ToolCall } from "@/models/chat";
 import toolLabels from "@/shared/toolLabels.json";
 
-/**
- * O de-para tool → nome de exibição vive em `data/toolLabels.json`. Para cada tool:
- *
- *   label        nome base exibido na fila (obrigatório)
- *   emptyLabel   nome quando a tool não tem alvo nos arguments (opcional)
- *   targetKeys   chaves de `arguments` que guardam o alvo — caminho, url, padrão…
- *                (opcional; usado na descrição e no agrupamento por alvo igual)
- *   sep          separador entre label e alvo (opcional, padrão " ")
- *   before/after envolve o alvo, ex. aspas em grep (opcional)
- *   plural       template plural com {n} (opcional; sem ele: "{n} chamadas de <tool>")
- *
- * A chave `"*"` é o fallback: tools não cadastradas no JSON caem num nome
- * genérico ("executando ferramenta").
- */
+/** Tool metadata: structure in shared/toolLabels.json, names in i18n (`tools.*`). */
 interface ToolLabelEntry {
-	label: string;
-	emptyLabel?: string;
 	targetKeys?: string[];
 	sep?: string;
 	before?: string;
 	after?: string;
-	plural?: string;
 }
 
 const LABELS = toolLabels as Record<string, ToolLabelEntry | undefined>;
 
-const FALLBACK: ToolLabelEntry = LABELS["*"] ?? {
-	label: "executando ferramenta",
-	plural: "executando ferramenta {n} vezes",
-};
+function toolLabel(toolName: string): string {
+	const key = `tools.${toolName}.label`;
+	return i18n.exists(key) ? i18n.t(key) : i18n.t("tools.*.label");
+}
 
 function firstStringArg(
 	args: Record<string, unknown> | undefined,
@@ -44,10 +29,7 @@ function firstStringArg(
 	return undefined;
 }
 
-/**
- * Teto de exibição do alvo: valores longos (ex. conteúdo salvo na memória)
- * virariam um rótulo nowrap gigante que estoura a largura da coluna.
- */
+/** Cap on target length: long values would blow the column width. */
 const TARGET_MAX_LEN = 64;
 
 function capTarget(target: string): string {
@@ -56,18 +38,21 @@ function capTarget(target: string): string {
 		: target;
 }
 
-/** Nome de exibição de uma chamada: label + alvo (quando houver). */
+/** Display name of a call: label + target (when there is one). */
 export function describeTool(tc: ToolCall): string {
-	const entry = LABELS[tc.tool_name] ?? FALLBACK;
-	const target = entry.targetKeys
+	const entry = LABELS[tc.tool_name];
+	const target = entry?.targetKeys
 		? firstStringArg(tc.arguments, entry.targetKeys)
 		: undefined;
-	if (target === undefined) return entry.emptyLabel ?? entry.label;
-	const wrapped = `${entry.before ?? ""}${capTarget(target)}${entry.after ?? ""}`;
-	return `${entry.label}${entry.sep ?? " "}${wrapped}`;
+	if (target === undefined) {
+		const emptyKey = `tools.${tc.tool_name}.emptyLabel`;
+		return i18n.exists(emptyKey) ? i18n.t(emptyKey) : toolLabel(tc.tool_name);
+	}
+	const wrapped = `${entry?.before ?? ""}${capTarget(target)}${entry?.after ?? ""}`;
+	return `${toolLabel(tc.tool_name)}${entry?.sep ?? " "}${wrapped}`;
 }
 
-/** Alvo principal da tool (caminho/URL/padrão), ou undefined quando não há. */
+/** Main target of the tool (path/URL/pattern), or undefined. */
 function targetOf(tc: ToolCall): string | undefined {
 	const entry = LABELS[tc.tool_name];
 	if (!entry?.targetKeys) return undefined;
@@ -75,9 +60,8 @@ function targetOf(tc: ToolCall): string | undefined {
 }
 
 /**
- * Normaliza um alvo pra comparar chamadas equivalentes: removes drive,
- * barras, prefixos do projeto e casing — "src/x.py", "agent_test_backend/src/x.py"
- * e "E:\projetos\agents_test\agent_test_backend\src\x.py" viram a mesma coisa.
+ * Normalize a target for equivalence: strips drive, slashes, project
+ * prefixes and casing — equivalent paths compare equal.
  */
 function normalizeTarget(raw: string): string {
 	let s = raw.replace(/\\/g, "/").trim().toLowerCase();
@@ -89,25 +73,22 @@ function normalizeTarget(raw: string): string {
 	return s;
 }
 
-/** Uma linha da fila: chamadas consecutivas da mesma tool, já fundidas. */
+/** One timeline row: consecutive calls of the same tool, merged. */
 export interface ActionRow {
 	toolName: string;
 	calls: ToolCall[];
 	sameTarget: boolean;
 }
 
-/** Um passo da linha do tempo: o pensamento e as chamadas que o motivaram. */
+/** One timeline step: the thought and the calls it motivated. */
 export interface ActionGroup {
 	thought?: string;
 	rows: ActionRow[];
 }
 
 /**
- * Monta a linha do tempo de ações: cada grupo de tool calls vira um passo
- * (um nó no trilho) carregando o pensamento que o precedeu; chamadas
- * consecutivas da mesma tool fundem numa linha dentro do passo. O
- * raciocínio viaja junto da ação em vez de virar linhas soltas
- * espalhadas pela conversa — e a mesma citação nunca se repete.
+ * Build the actions timeline: each tool-call group becomes a step carrying
+ * the thought that preceded it; consecutive same-tool calls merge into a row.
  */
 export function buildActionGroups(blocks: MessageBlock[]): ActionGroup[] {
 	const groups: ActionGroup[] = [];
@@ -141,13 +122,12 @@ export function buildActionGroups(blocks: MessageBlock[]): ActionGroup[] {
 }
 
 function pluralLabel(toolName: string, n: number): string {
-	const entry = LABELS[toolName];
-	const tpl = entry ? entry.plural : FALLBACK.plural;
-	if (tpl) return tpl.replace("{n}", String(n));
-	return `${n} chamadas de ${toolName}`;
+	const key = `tools.${toolName}.plural`;
+	if (i18n.exists(key, { count: n })) return i18n.t(key, { count: n });
+	return i18n.t("tools.genericCalls", { count: n, tool: toolName });
 }
 
-/** Rótulo de uma linha da fila (singular, ×n por alvo igual, ou plural). */
+/** Row label (singular, ×n for same target, or plural). */
 export function groupLabel(r: ActionRow): string {
 	const n = r.calls.length;
 	if (n === 1) return describeTool(r.calls[0]);
@@ -161,16 +141,16 @@ export function hasArgs(tc: ToolCall): boolean {
 	return !!tc.arguments && Object.keys(tc.arguments).length > 0;
 }
 
-/** O que o elemento "ações" de uma mensagem precisa renderizar. */
+/** What a message's "actions" element needs to render. */
 export interface MessageActions {
 	groups: ActionGroup[];
-	/** Índice do primeiro bloco tool_call_group — onde o elemento fica posicionado. */
+	/** Index of the first tool_call_group block — where the element sits. */
 	firstToolIdx: number;
-	/** Há chamada em execução agora (streaming terminando em tool_call_group). */
+	/** A call is running now (stream ending in tool_call_group). */
 	shimmer: boolean;
 }
 
-/** Derivação pura: blocos da mensagem → o que o elemento "ações" mostra. */
+/** Pure derivation: message blocks → what the "actions" element shows. */
 export function getMessageActions(
 	blocks: MessageBlock[],
 	isStreaming?: boolean,

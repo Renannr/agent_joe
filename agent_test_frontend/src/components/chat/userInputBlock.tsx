@@ -1,17 +1,14 @@
 import { useState } from "react";
 import { ArrowUp, X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import type { UserInputField } from "@/models/chat";
 
-/**
- * Formulário de user_input do agente. View pura: os valores digitados são
- * estado local (dono deste componente). O submit/cancel são avisados ao
- * dono via callbacks — quem decide o que fazer com eles é a página.
- *
- * Fix do cancel: antes `handleCancel` chamava `onCancel()` E `onSubmit(vazio)`,
- * disparando o continue 2×. Agora o cancelamento segue um caminho único:
- * `onCancel` (a página envia os fields vazios).
- */
+const BOOL_OPTIONS = [
+	{ value: "true", labelKey: "chat.yes" },
+	{ value: "false", labelKey: "chat.no" },
+];
+
 export default function UserInputBlock({
 	fields,
 	answered,
@@ -23,6 +20,7 @@ export default function UserInputBlock({
 	onSubmit: (fieldValues: Record<string, string>) => void;
 	onCancel: () => void;
 }) {
+	const { t } = useTranslation();
 	const [values, setValues] = useState<Record<string, string>>(() =>
 		Object.fromEntries(fields.map((f) => [f.field_name, ""])),
 	);
@@ -36,15 +34,14 @@ export default function UserInputBlock({
 	};
 
 	const handleCancel = () => {
-		// Caminho único: o cancelamento é tratado a montante
-		// (a página envia os fields vazios — agno trata como cancelamento).
+		// Single path: the page sends empty fields — agno treats that as cancel.
 		onCancel();
 	};
 
 	if (answered) {
 		return (
 			<div className="text-xs text-muted-foreground font-mono border-l border-border pl-2 py-0.5">
-				resposta enviada
+				{t("chat.answerSent")}
 			</div>
 		);
 	}
@@ -58,16 +55,15 @@ export default function UserInputBlock({
 					</label>
 					{field.field_type === "bool" ? (
 						<div className="flex gap-2">
-							{["sim", "não"].map((option) => {
-								const val = option === "sim" ? "true" : "false";
-								const selected = values[field.field_name] === val;
+							{BOOL_OPTIONS.map(({ value, labelKey }) => {
+								const selected = values[field.field_name] === value;
 								return (
 									<button
-										key={option}
+										key={value}
 										onClick={() =>
 											setValues((prev) => ({
 												...prev,
-												[field.field_name]: val,
+												[field.field_name]: value,
 											}))
 										}
 										className={cn(
@@ -77,7 +73,7 @@ export default function UserInputBlock({
 												: "bg-background text-muted-foreground border-border hover:text-foreground hover:border-foreground",
 										)}
 									>
-										{option}
+										{t(labelKey)}
 									</button>
 								);
 							})}
@@ -110,7 +106,7 @@ export default function UserInputBlock({
 					className="flex items-center gap-1.5 text-xs font-mono px-3 py-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
 				>
 					<X size={12} />
-					cancelar
+					{t("common.cancel")}
 				</button>
 
 				<button
@@ -119,7 +115,7 @@ export default function UserInputBlock({
 					className="flex items-center gap-1.5 text-xs font-mono px-3 py-1.5 rounded-lg bg-secondary hover:bg-secondary/80 text-secondary-foreground disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
 				>
 					<ArrowUp size={12} />
-					enviar
+					{t("chat.send")}
 				</button>
 			</div>
 		</div>

@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { v4 as uuidv4 } from "uuid";
+import i18n from "@/i18n";
 import type {
 	ApprovalDecision,
 	ChatMessage,
@@ -9,10 +10,10 @@ import { appendChatEvent } from "@/lib/messages";
 import { postChatContinue, postChatMessage } from "@/services/chatService";
 import { parseSseEvents } from "@/services/sse";
 
-// Fora do store: não é estado renderizado, só controla o stream atual.
+// Outside the store: not rendered state, just controls the current stream.
 let abortController: AbortController | null = null;
 
-/** Intervalo máximo entre dois renders durante o streaming (ms). */
+/** Max gap between two renders during streaming (ms). */
 const STREAM_FLUSH_MS = 80;
 
 interface ChatState {
@@ -26,10 +27,8 @@ interface ChatState {
 		fieldValues: Record<string, string>,
 	) => Promise<void>;
 	/**
-	 * Registra a decisão (aprovar/rejeitar) sobre um comando pausado. O
-	 * continue só dispara quando todas as decisões do bloco estiverem
-	 * tomadas — agno rejeita em silêncio qualquer chamada que continue sem
-	 * decisão, então envio parcial é proibido.
+	 * Records a decision for a paused command; continue fires only when all
+	 * decisions in the block are taken (agno rejects partial sends).
 	 */
 	resolveApproval: (
 		msgId: string,
@@ -44,11 +43,8 @@ interface ChatState {
 
 export const useChatStore = create<ChatState>()((set, get) => {
 	/**
-	 * Consome o stream SSE e atualiza os blocos da mensagem do agente.
-	 * Os eventos são coalescidos em janelas de STREAM_FLUSH_MS: um render
-	 * por janela em vez de um por token. Sem isso, ~60 renders/s saturam a
-	 * main thread (markdown reparseia a cada render) e o React junta os
-	 * updates acumulados em pintas espaçadas — o texto aparece em blocos.
+	 * Consume the SSE stream into agent message blocks. Events coalesce in
+	 * STREAM_FLUSH_MS windows — per-token renders would saturate the thread.
 	 */
 	const runStream = async (response: Response, agentMsgId: string) => {
 		if (!response.body) throw new Error("No response body");
@@ -75,13 +71,13 @@ export const useChatStore = create<ChatState>()((set, get) => {
 				flushTimer ??= setTimeout(flush, STREAM_FLUSH_MS);
 			}
 		} finally {
-			// Fecha a janela pendente (fim do stream ou abort) — nada se perde.
+			// Close the pending window (stream end or abort) — nothing is lost.
 			if (flushTimer !== null) clearTimeout(flushTimer);
 			flush();
 		}
 	};
 
-	/** Cria a mensagem vazia do agente, liga o loading e o AbortController. */
+	/** Create the empty agent message, turn on loading and the AbortController. */
 	const startAgentMessage = (agentMsgId: string): AbortController => {
 		const agentMsg: ChatMessage = {
 			id: agentMsgId,
@@ -109,8 +105,8 @@ export const useChatStore = create<ChatState>()((set, get) => {
 	};
 
 	const finishMessage = (agentMsgId: string) => {
-		// A hora da resposta é gravada quando o stream termina — espelha o
-		// created_at do histórico (última mensagem assistant do turno).
+		// Response time is recorded when the stream ends — mirrors the history
+		// created_at (last assistant message of the turn).
 		const finishedAt = Math.floor(Date.now() / 1000);
 		set((state) => ({
 			messages: state.messages.map((msg) =>
@@ -150,14 +146,14 @@ export const useChatStore = create<ChatState>()((set, get) => {
 				await runStream(response, agentMsgId);
 			} catch (err: unknown) {
 				if (err instanceof Error && err.name === "AbortError") return;
-				failMessage(agentMsgId, "Erro ao conectar com o servidor.");
+				failMessage(agentMsgId, i18n.t("errors.connect"));
 			} finally {
 				finishMessage(agentMsgId);
 			}
 		},
 
 		continueWithInput: async (msgId, blockIndex, fieldValues) => {
-			// Marca o bloco de input como respondido.
+			// Mark the input block as answered.
 			set((state) => ({
 				messages: state.messages.map((msg) => {
 					if (msg.id !== msgId) return msg;
@@ -182,14 +178,14 @@ export const useChatStore = create<ChatState>()((set, get) => {
 				await runStream(response, agentMsgId);
 			} catch (err: unknown) {
 				if (err instanceof Error && err.name === "AbortError") return;
-				failMessage(agentMsgId, "Erro ao continuar.");
+				failMessage(agentMsgId, i18n.t("errors.continue"));
 			} finally {
 				finishMessage(agentMsgId);
 			}
 		},
 
 		resolveApproval: async (msgId, blockIndex, toolCallId, decision) => {
-			// Guard de clique duplo: só continua com um stream parado.
+			// Double-click guard: only continue with a stopped stream.
 			if (get().isLoading) return;
 
 			const msg = get().messages.find((m) => m.id === msgId);
@@ -219,8 +215,8 @@ export const useChatStore = create<ChatState>()((set, get) => {
 				),
 			}));
 
-			// Tudo-ou-nada: o backend exige decisão por comando pendente —
-			// só dispara o continue com o bloco inteiro resolvido.
+			// All-or-nothing: the backend requires a decision per pending
+			// command — continue fires only with the whole block resolved.
 			if (!complete) return;
 
 			const payload = block.requests.map((r) => ({
@@ -239,7 +235,7 @@ export const useChatStore = create<ChatState>()((set, get) => {
 				await runStream(response, agentMsgId);
 			} catch (err: unknown) {
 				if (err instanceof Error && err.name === "AbortError") return;
-				failMessage(agentMsgId, "Erro ao continuar.");
+				failMessage(agentMsgId, i18n.t("errors.continue"));
 			} finally {
 				finishMessage(agentMsgId);
 			}
@@ -249,13 +245,13 @@ export const useChatStore = create<ChatState>()((set, get) => {
 			abortController?.abort();
 		},
 
-		// Começa uma conversa nova: id de sessão novo, chat vazio.
+		// Start a new conversation: fresh session id, empty chat.
 		newSession: () => {
 			abortController?.abort();
 			set({ sessionId: uuidv4(), messages: [] });
 		},
 
-		// Substitui a conversa atual por um histórico carregado (troca de sessão).
+		// Replace the current conversation with a loaded history (session switch).
 		loadSession: (id, history) => {
 			abortController?.abort();
 			set({ sessionId: id, messages: history });

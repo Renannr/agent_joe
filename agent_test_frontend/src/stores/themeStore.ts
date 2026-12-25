@@ -8,10 +8,8 @@ export type ThemeName =
 	| "gruvbox-light-hard";
 
 /**
- * Classes aplicadas ao <html> por tema. As variantes gruvbox escuras também
- * recebem a classe "dark" — assim os utilitários `dark:` dos componentes
- * shadcn continuam funcionando — e o bloco correspondente do CSS (declarado
- * depois de .dark) sobrescreve os tokens com a paleta.
+ * Classes applied to <html> per theme. Dark gruvbox variants also get the
+ * "dark" class so shadcn `dark:` utilities keep working.
  */
 const THEME_CLASSES: Record<ThemeName, string[]> = {
 	light: [],

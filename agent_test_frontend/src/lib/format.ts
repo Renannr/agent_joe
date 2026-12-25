@@ -1,23 +1,29 @@
-const pad = (n: number) => String(n).padStart(2, "0");
+import i18n from "@/i18n";
 
-/** "21/12/2026 20:57:03" — timestamp completo, horário local. */
+/** Full timestamp in the current language, local time. */
 export function formatDateTime(epochSeconds: number): string {
-	const date = new Date(epochSeconds * 1000);
-	return (
-		`${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()} ` +
-		`${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`
-	);
+	return new Date(epochSeconds * 1000).toLocaleString(i18n.language, {
+		year: "numeric",
+		month: "2-digit",
+		day: "2-digit",
+		hour: "2-digit",
+		minute: "2-digit",
+		second: "2-digit",
+	});
 }
 
-/** "20:57" no mesmo dia; "21/12" em dias anteriores. */
+/** "20:57" today; "21/12" on earlier days. */
 export function formatWhen(epochSeconds: number): string {
 	const date = new Date(epochSeconds * 1000);
 	const now = new Date();
 	if (date.toDateString() === now.toDateString()) {
-		return date.toLocaleTimeString("pt-BR", {
+		return date.toLocaleTimeString(i18n.language, {
 			hour: "2-digit",
 			minute: "2-digit",
 		});
 	}
-	return date.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+	return date.toLocaleDateString(i18n.language, {
+		day: "2-digit",
+		month: "2-digit",
+	});
 }

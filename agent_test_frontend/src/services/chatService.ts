@@ -10,12 +10,12 @@ interface ChatRequestOptions {
 interface ContinueRequestOptions {
 	sessionId: string;
 	fieldValues?: Record<string, string>;
-	/** Decisões de aprovação — tudo-ou-nada: o backend exige decisão por comando pendente. */
+	/** Approval decisions — all-or-nothing: the backend requires one per pending command. */
 	decisions?: { tool_call_id: string; decision: ApprovalDecision }[];
 	signal: AbortSignal;
 }
 
-/** POST /api/chat — retorna a resposta crua; o stream é consumido em sse.ts. */
+/** POST /api/chat — returns the raw response; the stream is consumed in sse.ts. */
 export async function postChatMessage({
 	message,
 	sessionId,
@@ -31,7 +31,7 @@ export async function postChatMessage({
 	return res;
 }
 
-/** POST /api/chat/continue — retoma um run pausado (campos respondidos e/ou decisões de aprovação). */
+/** POST /api/chat/continue — resumes a paused run (answered fields and/or approval decisions). */
 export async function postChatContinue({
 	sessionId,
 	fieldValues,

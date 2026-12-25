@@ -9,7 +9,7 @@ import type {
 import type { SessionSummary } from "@/models/session";
 import { apiUrl } from "./http";
 
-// ---------- formatos crus da API (não vazam para fora deste service) ----------
+// ---------- raw API formats (do not leak outside this service) ----------
 
 interface ApiToolCall {
 	tool_name: string;
@@ -56,8 +56,8 @@ function toBlock(block: ApiBlock): MessageBlock | null {
 		return { type: "tool_call_group", tools };
 	}
 	if (block.type === "approval") {
-		// Pausa reexposta pelo backend (slot em memória): comandos gateados
-		// ainda sem decisão — o histórico só traz pausa pendente.
+		// Pause re-exposed by the backend (in-memory slot): gated commands
+		// still undecided — history only carries the pending pause.
 		const requests: ApprovalRequest[] = (block.requests ?? []).map((r) => ({
 			tool_call_id: r.tool_call_id,
 			tool_name: r.tool_name,
@@ -83,7 +83,7 @@ export async function listSessions(): Promise<SessionSummary[]> {
 	return data.sessions ?? [];
 }
 
-/** Busca o histórico de uma sessão e o converte para o modelo ChatMessage. */
+/** Fetch a session's history and convert it to the ChatMessage model. */
 export async function getSessionMessages(
 	sessionId: string,
 ): Promise<ChatMessage[]> {
@@ -103,7 +103,7 @@ export async function getSessionMessages(
 		.filter((m) => m.blocks.length > 0);
 }
 
-/** DELETE /api/sessions/{id} — 404 conta como sucesso (já foi embora). */
+/** DELETE /api/sessions/{id} — 404 counts as success (already gone). */
 export async function deleteSession(sessionId: string): Promise<void> {
 	const res = await fetch(apiUrl(`/api/sessions/${sessionId}`), {
 		method: "DELETE",

@@ -8,7 +8,7 @@ import {
 interface SessionsState {
 	sessions: SessionSummary[];
 	loading: boolean;
-	/** Erro de operações de sessão (carregar/excluir) — exibido na sidebar. */
+	/** Session-operation error (load/delete) — shown in the sidebar. */
 	historyError: string | null;
 	refresh: () => Promise<void>;
 	remove: (sessionId: string) => Promise<void>;
@@ -28,13 +28,13 @@ export const useSessionsStore = create<SessionsState>()((set) => ({
 			const sessions = await listSessions();
 			set({ sessions });
 		} catch (err) {
-			console.error("Erro ao carregar sessões:", err);
+			console.error("Error loading sessions:", err);
 		} finally {
 			set({ loading: false });
 		}
 	},
 
-	// Remove otimista: some da lista só depois do DELETE confirmar.
+	// Optimistic removal: leaves the list only after the DELETE confirms.
 	remove: async (sessionId) => {
 		await deleteSessionRequest(sessionId);
 		set((state) => ({
