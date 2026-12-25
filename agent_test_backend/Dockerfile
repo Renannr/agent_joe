@@ -5,7 +5,6 @@ WORKDIR /app
 COPY pyproject.toml .
 COPY src ./src
 COPY main.py ./
-COPY requirements.txt ./
 
 RUN uv sync --no-dev --frozen
 

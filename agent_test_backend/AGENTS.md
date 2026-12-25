@@ -25,13 +25,6 @@ The application follows a modular structure:
 ```bash
 # Instalar dependências (uv)
 uv sync
-
-# Ou criando o venv com uv
-uv venv
-uv pip install -r requirements.txt
-
-# Ativar o venv
-uv run python -m venv .venv
 ```
 
 ### Environment Variables
@@ -103,7 +96,6 @@ project_root/
 ├── README.md          # Human-readable documentation
 ├── main.py            # Application entry point
 ├── pyproject.toml     # Project metadata and dependencies (uv)
-├── requirements.txt   # Python dependencies (compatível com uv)
 ├── Dockerfile         # Container configuration
 ├── .env               # Environment variables (gitignored)
 ├── src/

@@ -30,10 +30,10 @@ O **Joe** é um agente de desenvolvimento autônomo criado por você (Renann) pa
 
 ```bash
 # Instalação básica
-pip install -r requirements.txt
+uv sync
 
 # Ative meu contexto (já estou ativo)
-python main.py
+uv run python main.py
 ```
 
 ### Configurando memórias do Joe:
@@ -56,8 +56,7 @@ Você pode atualizar minha memória usando:
 │       ├── instructions/  # Instruções específicas para o Joe
 │       └── skills/        # Habilidades e protocolos do Joe
 ├── main.py             # Entry point para execução local
-├── README.md           # Este arquivo (atualizado pelo Joe)
-└── requirements.txt    # Dependências
+└── README.md           # Este arquivo (atualizado pelo Joe)
 ```
 
 ---
