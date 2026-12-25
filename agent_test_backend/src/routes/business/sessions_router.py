@@ -118,7 +118,7 @@ def list_sessions(
             sessions.append(
                 SessionSummary(
                     session_id=row["session_id"],
-                    name=_truncate(preview, 40) or "Nova conversa",
+                    name=_truncate(preview, 40) or "New conversation",
                     preview=_truncate(preview, 160),
                     created_at=int(row["created_at"]),
                     last_activity=int(row["last_run_at"] or row["created_at"]),
@@ -137,9 +137,8 @@ def _tool_call_dto(
     if not isinstance(tool_call, dict):
         return None
     if tool_call.get("id") in skip_tool_call_ids:
-        # Chamada gateada ainda aguardando aprovação: o stream ao vivo não
-        # emite linha de tool para ela (só o bloco de aprovação), e o
-        # histórico precisa espelhar isso depois de um refresh.
+        # Gated call still awaiting approval: the live stream emits no tool
+        # row for it, so history must mirror that after a refresh.
         return None
     function = tool_call.get("function") or {}
     name = str(function.get("name") or "")
@@ -255,11 +254,8 @@ def _rebuild_history(
 
 
 def _pending_blocks(requirements) -> list[BlockDTO]:
-    """Reconstrói os blocos de pausa, espelhando os eventos SSE do stream.
-
-    O estado de pausa só vive no slot em memória e no stream efêmero — depois
-    de um refresh da página, o histórico é a única forma de a caixa de
-    aprovação (ou o formulário) voltar pra tela.
+    """Rebuilds pause blocks mirroring the live SSE events — after a page
+    refresh, history is the only way the approval box (or form) comes back.
     """
     if not requirements:
         return []
@@ -290,7 +286,7 @@ def _pending_blocks(requirements) -> list[BlockDTO]:
                 )
             )
 
-    # Mesma ordem do stream ao vivo: aprovações primeiro, formulário por último.
+    # Same order as the live stream: approvals first, form last.
     if requests:
         blocks.append(BlockDTO(type="approval", requests=requests))
     if fields:
@@ -305,8 +301,8 @@ def get_session_history(session_id: str) -> SessionHistoryResponse:
         raise HTTPException(status_code=404, detail="Session not found")
     history = session.get_chat_history() or []
 
-    # Pausa pendente desta sessão (slot em memória do chat router): sem ela,
-    # um refresh no meio de uma aprovação engolira a caixa para sempre.
+    # Pending pause for this session (chat router's in-memory slot): without
+    # it, a refresh mid-approval swallows the box for good.
     is_paused = paused_state["session_id"] == session_id
     requirements = paused_state["requirements"] if is_paused else None
     skip_ids = frozenset(
@@ -318,8 +314,8 @@ def get_session_history(session_id: str) -> SessionHistoryResponse:
     messages = _rebuild_history(history, skip_ids)
     pending = _pending_blocks(requirements)
     if pending:
-        # A pausa pendura na última mensagem do agente — o mesmo lugar onde a
-        # caixa apareceu no stream ao vivo (thinking → tools → aprovação).
+        # The pause hangs off the last agent message — where the box appeared
+        # in the live stream (thinking → tools → approval).
         if messages and messages[-1].role == "agent":
             messages[-1].blocks.extend(pending)
         else:
