@@ -1,4 +1,3 @@
-import json
 from collections.abc import AsyncGenerator, AsyncIterator
 
 from fastapi import HTTPException, APIRouter
@@ -6,7 +5,18 @@ from fastapi.responses import StreamingResponse
 from agno.agent import RunEvent, RunOutputEvent
 
 from src.agents.agent_joe import get_joe
-from src.routes.agent.models import ChatRequest, ContinueRequest
+from src.routes.agent.models import (
+    ApprovalEvent,
+    ChatRequest,
+    ContinueRequest,
+    ErrorEvent,
+    ResponseEvent,
+    SSEEvent,
+    ThinkingEvent,
+    ToolCallEvent,
+    UserInputEvent,
+)
+from src.routes.business.models import UserInputFieldDTO
 from src.shared.pause_store import paused_state, reset_paused_state
 from src.shared.settings import get_settings
 
@@ -17,9 +27,9 @@ agent = get_joe()
 DEBUG_MODE = get_settings().chat_debug_mode
 
 
-def _sse(payload: dict) -> str:
-    """Formata um payload como mensagem SSE (bloco `data: {...}` + linha em branco)."""
-    return "data: " + json.dumps(payload, ensure_ascii=False) + "\n\n"
+def _sse(event: SSEEvent) -> str:
+    """Formata um evento como mensagem SSE (bloco `data: {...}` + linha em branco)."""
+    return "data: " + event.model_dump_json() + "\n\n"
 
 
 async def stream_run_events(
@@ -32,42 +42,34 @@ async def stream_run_events(
             # o thinking vem primeiro para preservar reasoning → response.
             reasoning = event.reasoning_content
             if reasoning:
-                yield _sse({"type": "thinking", "content": reasoning})
+                yield _sse(ThinkingEvent(content=reasoning))
             content = event.content
             if content:
-                yield _sse({"type": "response", "content": content})
+                yield _sse(ResponseEvent(content=content))
 
         elif event.event == RunEvent.tool_call_started:
             tool = event.tool
             if tool and tool.tool_name != "get_user_input":
                 yield _sse(
-                    {
-                        "type": "tool_call",
-                        "tool_name": tool.tool_name,
-                        "arguments": tool.tool_args,
-                    }
+                    ToolCallEvent(tool_name=tool.tool_name, arguments=tool.tool_args)
                 )
 
         elif event.event in (RunEvent.run_error, RunEvent.tool_call_error):
             # Falha explícita: o front mostra bloco de erro em vez de o run
             # desaparecer em silêncio.
             error = getattr(event, "content", None) or getattr(event, "error", None)
-            yield _sse(
-                {"type": "error", "content": str(error or "Erro durante a execução.")}
-            )
+            yield _sse(ErrorEvent(content=str(error or "Erro durante a execução.")))
 
         elif event.event == RunEvent.run_cancelled:
             reason = getattr(event, "reason", None)
-            yield _sse(
-                {"type": "error", "content": str(reason or "Execução cancelada.")}
-            )
+            yield _sse(ErrorEvent(content=str(reason or "Execução cancelada.")))
 
         elif event.event == RunEvent.run_paused:
             paused_state["run_id"] = event.run_id
             paused_state["session_id"] = event.session_id
             paused_state["requirements"] = event.requirements
 
-            fields = []
+            fields: list[UserInputFieldDTO] = []
             form_collected = False
             for req in event.requirements or []:
                 # Um formulário por pausa (o primeiro com schema vence), mas a
@@ -77,15 +79,15 @@ async def stream_run_events(
                     form_collected = True
                     for field in req.user_input_schema:
                         fields.append(
-                            {
-                                "field_name": field.name,
-                                "field_description": field.description or field.name,
-                                "field_type": (
+                            UserInputFieldDTO(
+                                field_name=field.name,
+                                field_description=field.description or field.name,
+                                field_type=(
                                     str(field.field_type.__name__)
                                     if field.field_type
                                     else "str"
                                 ),
-                            }
+                            )
                         )
                 if req.tool_execution is not None and req.needs_confirmation:
                     # Comando gateado aguardando aprovação: um bloco por
@@ -93,18 +95,17 @@ async def stream_run_events(
                     # quando todos forem resolvidos — agno rejeita em
                     # silêncio qualquer call que continue sem decisão.
                     yield _sse(
-                        {
-                            "type": "approval",
-                            "tool_call_id": req.tool_execution.tool_call_id,
-                            "tool_name": req.tool_execution.tool_name,
-                            "arguments": req.tool_execution.tool_args or {},
-                        }
+                        ApprovalEvent(
+                            tool_call_id=req.tool_execution.tool_call_id,
+                            tool_name=req.tool_execution.tool_name,
+                            arguments=req.tool_execution.tool_args or {},
+                        )
                     )
 
             # Só emite o formulário quando há pergunta de verdade — um pause
             # só de aprovação não pode virar um user_input vazio no front.
             if fields:
-                yield _sse({"type": "user_input", "fields": fields})
+                yield _sse(UserInputEvent(fields=fields))
 
             # Drain the run generator to completion before returning.
             # If we abandon it here, Python throws GeneratorExit into the agno
