@@ -1,10 +1,6 @@
-"""Configurações globais da aplicação via pydantic-settings.
+"""Global app settings.
 
-Valores são resolvidos com prioridade (da maior para a menor):
-kwargs de init > variáveis de ambiente > arquivo .env > defaults dos campos.
-
-O .env é lido diretamente pelo pydantic-settings (que usa python-dotenv por
-baixo) — não é necessário `load_dotenv()` nem side effects no `os.environ`.
+The .env file is read by pydantic-settings itself — no load_dotenv() side effects.
 """
 
 from functools import lru_cache
@@ -19,15 +15,13 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    # OpenAI — usado quando OPENAI_API_KEY estiver definido
     openai_api_key: str | None = None
     openai_model: str = "gpt-4o-mini"
 
-    # LMStudio — fallback local quando não há API key da OpenAI
+    # Local fallback when no OpenAI API key is set
     lmstudio_base_url: str | None = None
     lmstudio_model: str | None = None
 
-    # Comportamento do chat — aceita true/false/1/0/yes/no/on/off
     chat_debug_mode: bool = True
 
 

@@ -28,18 +28,16 @@ DEBUG_MODE = get_settings().chat_debug_mode
 
 
 def _sse(event: SSEEvent) -> str:
-    """Formata um evento como mensagem SSE (bloco `data: {...}` + linha em branco)."""
     return "data: " + event.model_dump_json() + "\n\n"
 
 
 async def stream_run_events(
     run_generator: AsyncIterator[RunOutputEvent],
 ) -> AsyncGenerator[str, None]:
-    """Traduz eventos do agno em mensagens SSE para o front."""
     async for event in run_generator:
         if event.event == RunEvent.run_content:
-            # Um delta pode trazer reasoning e conteúdo ao mesmo tempo;
-            # o thinking vem primeiro para preservar reasoning → response.
+            # A delta can carry reasoning and content at once; thinking goes
+            # first to preserve the reasoning → response order.
             reasoning = event.reasoning_content
             if reasoning:
                 yield _sse(ThinkingEvent(content=reasoning))
@@ -55,14 +53,14 @@ async def stream_run_events(
                 )
 
         elif event.event in (RunEvent.run_error, RunEvent.tool_call_error):
-            # Falha explícita: o front mostra bloco de erro em vez de o run
-            # desaparecer em silêncio.
+            # Surface failures explicitly: the front shows an error block
+            # instead of the run vanishing silently.
             error = getattr(event, "content", None) or getattr(event, "error", None)
-            yield _sse(ErrorEvent(content=str(error or "Erro durante a execução.")))
+            yield _sse(ErrorEvent(content=str(error or "Error during execution.")))
 
         elif event.event == RunEvent.run_cancelled:
             reason = getattr(event, "reason", None)
-            yield _sse(ErrorEvent(content=str(reason or "Execução cancelada.")))
+            yield _sse(ErrorEvent(content=str(reason or "Execution cancelled.")))
 
         elif event.event == RunEvent.run_paused:
             paused_state["run_id"] = event.run_id
@@ -72,9 +70,8 @@ async def stream_run_events(
             fields: list[UserInputFieldDTO] = []
             form_collected = False
             for req in event.requirements or []:
-                # Um formulário por pausa (o primeiro com schema vence), mas a
-                # checagem de confirmação roda para todos os requirements —
-                # um pause misto (pergunta + comando) não pode engolir o gate.
+                # First schema wins the form, but the confirmation check runs
+                # for all requirements — a mixed pause must not swallow the gate.
                 if req.user_input_schema and not form_collected:
                     form_collected = True
                     for field in req.user_input_schema:
@@ -90,10 +87,8 @@ async def stream_run_events(
                             )
                         )
                 if req.tool_execution is not None and req.needs_confirmation:
-                    # Comando gateado aguardando aprovação: um bloco por
-                    # chamada pendente. O front só chama /chat/continue
-                    # quando todos forem resolvidos — agno rejeita em
-                    # silêncio qualquer call que continue sem decisão.
+                    # One approval block per gated call; /chat/continue is only
+                    # sent once all are resolved (agno silently rejects gaps).
                     yield _sse(
                         ApprovalEvent(
                             tool_call_id=req.tool_execution.tool_call_id,
@@ -102,18 +97,13 @@ async def stream_run_events(
                         )
                     )
 
-            # Só emite o formulário quando há pergunta de verdade — um pause
-            # só de aprovação não pode virar um user_input vazio no front.
+            # Emit the form only for a real question — an approval-only pause
+            # must not become an empty user_input on the front.
             if fields:
                 yield _sse(UserInputEvent(fields=fields))
 
-            # Drain the run generator to completion before returning.
-            # If we abandon it here, Python throws GeneratorExit into the agno
-            # generator when it is garbage collected, and agno interprets that
-            # as a client disconnect: it marks the paused run as cancelled and
-            # persists that to the DB, so /chat/continue later fails with
-            # RunNotContinuableError. Draining lets agno finish the run cleanly
-            # and keeps the paused state intact.
+            # Drain the generator: abandoning raises GeneratorExit, which agno
+            # reads as a disconnect — the run is cancelled, /chat/continue fails.
             async for _ in run_generator:
                 pass
             return
@@ -144,9 +134,8 @@ async def chat_continue(req: ContinueRequest) -> StreamingResponse:
     requirements = paused_state["requirements"]
     decisions_by_call_id = {d.tool_call_id: d.decision for d in req.decisions}
 
-    # Tudo-ou-nada: agno rejeita (em silêncio) toda confirmação que continue
-    # sem decisão (`confirmed=None` cai na lane de rejeição). Não permite
-    # continuar com aprovação pendente sem decisão correspondente.
+    # All-or-nothing: agno silently rejects confirmations continued without a
+    # decision, so every pending approval must be decided here.
     missing = [
         r.tool_execution.tool_name
         for r in requirements
@@ -157,7 +146,7 @@ async def chat_continue(req: ContinueRequest) -> StreamingResponse:
     if missing:
         raise HTTPException(
             status_code=400,
-            detail=f"Aprovação pendente para: {', '.join(missing)}",
+            detail=f"Pending approval for: {', '.join(missing)}",
         )
 
     for req_item in requirements:
@@ -187,10 +176,8 @@ async def chat_continue(req: ContinueRequest) -> StreamingResponse:
             )
         ):
             yield chunk
-        # O slot de pausa só é limpo depois que o stream completa: se o run
-        # falhar no meio, o slot permanece e o usuário pode tentar de novo.
-        # Se o próprio continue pausar de novo (novo get_user_input),
-        # stream_run_events já sobrescreveu o slot com objeto novo — não limpar.
+        # Clear the slot only after the stream completes: on failure it stays
+        # so the user can retry; a new pause already overwrote it — don't clear.
         if paused_state["requirements"] is requirements:
             reset_paused_state()
 

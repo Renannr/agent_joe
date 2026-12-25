@@ -1,15 +1,8 @@
-"""Slot única de pausa, compartilhada entre a API de agente (chat) e a de
-negócio (sessions).
+"""Single pause slot shared by the chat and sessions routers.
 
-O agno pausa o run quando uma tool pede confirmação (aprovação de comando)
-ou input do usuário (get_user_input). Dois runs pausando ao mesmo tempo se
-sobrescrevem aqui — o conserto real exigiria /chat/continue carregando um
-run_id (limitação conhecida, irrelevante enquanto o app é monousuário).
-
-Vive em módulo próprio porque o router de sessions lê o mesmo estado para
-reexibir a pausa depois de um refresh: o estado de pausa viaja só pelo
-stream SSE e não persiste no histórico do agno, então sem esta ponte um
-F5 no meio de uma pausa engolira a caixa de aprovação.
+Pause state lives only in the ephemeral SSE stream, so sessions reads this
+slot to re-show the approval box after a refresh. Concurrent pauses
+overwrite each other — a real fix would pass run_id through /chat/continue.
 """
 
 from typing import Any

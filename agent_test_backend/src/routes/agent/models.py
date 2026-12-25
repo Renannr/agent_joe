@@ -14,8 +14,6 @@ class ChatRequest(BaseModel):
 
 
 class ApprovalDecision(BaseModel):
-    """Decisão do usuário sobre um comando pausado para aprovação."""
-
     tool_call_id: str
     decision: Literal["approve", "reject"]
 
@@ -26,8 +24,7 @@ class ContinueRequest(BaseModel):
     decisions: list[ApprovalDecision] = Field(default_factory=list)
 
 
-# Eventos do stream SSE do /chat — contrato único do wire format ao vivo.
-# ToolCallEvent/ApprovalEvent herdam DTOs de negócio: mesmo shape, uma fonte só.
+# Events of the /chat SSE stream — the live wire-format contract.
 class ThinkingEvent(BaseModel):
     type: Literal["thinking"] = "thinking"
     content: str
