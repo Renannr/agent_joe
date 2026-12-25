@@ -8,6 +8,11 @@ from src.routes.business.models import (
 )
 
 
+class AgentSummary(BaseModel):
+    id: str
+    name: str
+
+
 class ChatRequest(BaseModel):
     message: str
     session_id: Optional[str] = None
