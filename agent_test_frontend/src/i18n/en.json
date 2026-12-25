@@ -10,6 +10,9 @@
     "cancel": "cancel"
   },
   "chat": {
+    "uploadFile": "Upload file",
+    "webSearch": "Search the web",
+    "selectAgent": "Select agent",
     "inputPlaceholder": "Type a message...",
     "emptyMessages": "no messages yet",
     "thinking": "thinking...",
