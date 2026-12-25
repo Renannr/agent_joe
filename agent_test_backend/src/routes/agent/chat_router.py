@@ -75,6 +75,10 @@ async def stream_run_events(
                 if req.user_input_schema and not form_collected:
                     form_collected = True
                     for field in req.user_input_schema:
+                        # Nameless fields can't round-trip through /chat/continue
+                        # (values are keyed by name), so they are skipped.
+                        if not field.name:
+                            continue
                         fields.append(
                             UserInputFieldDTO(
                                 field_name=field.name,
