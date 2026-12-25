@@ -10,8 +10,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-import { listAgents } from "@/services/agentsService";
-import type { AgentInfo } from "@/models/agent";
+import { useAgentsStore } from "@/stores/agentsStore";
 
 export default function ChatInput({
 	isLoading,
@@ -23,23 +22,15 @@ export default function ChatInput({
 	onStop: () => void;
 }) {
 	const { t } = useTranslation();
+	const { agents, selectedId, setSelected, loadAgents } = useAgentsStore();
 	const [input, setInput] = useState("");
-	const [agents, setAgents] = useState<AgentInfo[]>([]);
-	const [agentId, setAgentId] = useState("");
 
+	// Idempotent: the store fetches once per page load.
 	useEffect(() => {
-		let alive = true;
-		listAgents().then((list) => {
-			if (!alive) return;
-			setAgents(list);
-			setAgentId((prev) => prev || list[0]?.id || "");
-		});
-		return () => {
-			alive = false;
-		};
-	}, []);
+		loadAgents();
+	}, [loadAgents]);
 
-	const currentAgent = agents.find((agent) => agent.id === agentId);
+	const currentAgent = agents.find((agent) => agent.id === selectedId);
 
 	const submit = () => {
 		onSend(input);
@@ -103,10 +94,10 @@ export default function ChatInput({
 								{agents.map((agent) => (
 									<DropdownMenuItem
 										key={agent.id}
-										onClick={() => setAgentId(agent.id)}
+										onClick={() => setSelected(agent.id)}
 									>
 										{agent.name}
-										{agent.id === agentId && <Check size={14} className="ml-auto" />}
+										{agent.id === selectedId && <Check size={14} className="ml-auto" />}
 									</DropdownMenuItem>
 								))}
 							</DropdownMenuContent>
