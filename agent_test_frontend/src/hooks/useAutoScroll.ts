@@ -1,24 +1,17 @@
 import { useEffect, useRef } from "react";
 
-/** Distância (px) do fim da lista que ainda conta como "colado no fundo". */
+/** Distance (px) from the list end that still counts as "stuck to bottom". */
 const STICK_THRESHOLD_PX = 80;
 
 /**
- * Mantém a lista de mensagens colada no fim enquanto o usuário está lá.
- * O ref aponta para o container com overflow; o efeito roda a cada mudança
- * de `dep` (lista de mensagens) e rola para o fim.
- *
- * Durante o streaming o scroll é instantâneo: uma animação smooth
- * reiniciada a cada token não avança (cada restart recomeça a easing do
- * zero, e o scrollTop fica parado até o fim do stream). Fora do streaming
- * o scroll é suave. Se o usuário sobe para ler o histórico, o
- * acompanhamento pausa até ele voltar ao fim.
+ * Keeps the message list pinned to the end while the user is there. During
+ * streaming the scroll is instant; smooth otherwise (see below).
  */
 export function useAutoScroll(dep: unknown, isStreaming?: boolean) {
 	const ref = useRef<HTMLDivElement>(null);
 	const stickRef = useRef(true);
 
-	// Acompanha o scroll do usuário para saber se ele está perto do fim.
+	// Track the user's scroll to know whether they are near the end.
 	useEffect(() => {
 		const el = ref.current;
 		if (!el) return;

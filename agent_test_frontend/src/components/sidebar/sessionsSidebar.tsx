@@ -1,4 +1,5 @@
 import { Plus } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import type { SessionSummary } from "@/models/session";
 import SessionItem from "./sessionItem";
@@ -13,10 +14,6 @@ interface SessionsSidebarProps {
 	onDelete: (session: SessionSummary) => void;
 }
 
-/**
- * Sidebar de sessões: header "Novo chat" + lista. View pura — a lista vem
- * pronta por props; cada linha cuida da própria confirmação de exclusão.
- */
 export default function SessionsSidebar({
 	sessions,
 	activeId,
@@ -26,9 +23,10 @@ export default function SessionsSidebar({
 	onNewChat,
 	onDelete,
 }: SessionsSidebarProps) {
+	const { t } = useTranslation();
 	return (
 		<aside className="w-64 shrink-0 h-full border-r border-border flex flex-col bg-background">
-			{/* Header — mesma altura do header do chat (h-14) */}
+			{/* Header — same height as the chat header (h-14) */}
 			<div className="h-14 px-3 flex items-center border-b border-border">
 				<Button
 					onClick={onNewChat}
@@ -36,11 +34,10 @@ export default function SessionsSidebar({
 					className="w-full justify-start gap-2 rounded-xl"
 				>
 					<Plus size={16} />
-					Novo chat
+					{t("sidebar.newChat")}
 				</Button>
 			</div>
 
-			{/* Lista de sessões */}
 			<div className="flex-1 overflow-y-auto p-2 flex flex-col gap-1">
 				{error && (
 					<p className="px-3 py-2 text-xs text-destructive">{error}</p>
@@ -48,13 +45,13 @@ export default function SessionsSidebar({
 
 				{loading && sessions.length === 0 && (
 					<p className="px-3 py-2 text-xs text-muted-foreground select-none">
-						carregando sessões...
+						{t("sidebar.loadingSessions")}
 					</p>
 				)}
 
 				{!loading && sessions.length === 0 && !error && (
 					<p className="px-3 py-2 text-xs text-muted-foreground select-none">
-						nenhuma sessão ainda
+						{t("sidebar.emptySessions")}
 					</p>
 				)}
 

@@ -8,9 +8,8 @@ import MessageList from "@/components/chat/messageList";
 import ChatInput from "@/components/chat/chatInput";
 
 /**
- * Página de chat — agregadora: junta os stores (chat, sessões, tema) e a
- * orquestração (useChatSession) e compõe os componentes de view. Toda a
- * lógica vive fora daqui; os componentes só renderizam.
+ * Chat page — aggregator: joins the stores and orchestration (useChatSession)
+ * and composes the view components; all logic lives outside.
  */
 export default function ChatPage() {
 	const messages = useChatStore((s) => s.messages);

@@ -11,10 +11,10 @@ export interface UserInputField {
 	field_type: string;
 }
 
-/** Decisão do usuário sobre um comando pausado para aprovação. */
+/** User decision on a command paused for approval. */
 export type ApprovalDecision = "approve" | "reject";
 
-/** Um comando gateado aguardando aprovação (chaveado por tool_call_id). */
+/** A gated command awaiting approval (keyed by tool_call_id). */
 export interface ApprovalRequest {
 	tool_call_id: string;
 	tool_name: string;
@@ -38,11 +38,11 @@ export interface ChatMessage {
 	role: MessageRole;
 	blocks: MessageBlock[];
 	isStreaming?: boolean;
-	/** Epoch seconds (paridade com o backend/agno) — exibida abaixo da mensagem. */
+	/** Epoch seconds (parity with backend/agno) — shown below the message. */
 	createdAt?: number;
 }
 
-/** Evento do stream SSE de /api/chat e /api/chat/continue. */
+/** Event from the SSE stream of /api/chat and /api/chat/continue. */
 export type ChatStreamEvent =
 	| { type: "thinking"; content?: string }
 	| { type: "response"; content?: string }

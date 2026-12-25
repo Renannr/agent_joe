@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { formatWhen } from "@/lib/format";
 import type { SessionSummary } from "@/models/session";
@@ -12,9 +13,8 @@ interface SessionItemProps {
 }
 
 /**
- * Uma linha da lista de sessões. A confirmação de exclusão em 2 passos é
- * estado local deste item (colocation): primeiro clique no lixo pergunta
- * dentro da própria linha; o segundo clique em "excluir" apaga.
+ * One session row. Delete confirmation is local state (colocation): the
+ * first trash click asks inline; clicking "delete" removes the session.
  */
 export default function SessionItem({
 	session,
@@ -22,26 +22,27 @@ export default function SessionItem({
 	onSelect,
 	onDelete,
 }: SessionItemProps) {
+	const { t } = useTranslation();
 	const [confirming, setConfirming] = useState(false);
 
 	if (confirming) {
 		return (
 			<div className="px-3 py-2 rounded-lg bg-muted flex items-center justify-between gap-2">
 				<span className="text-xs text-muted-foreground truncate">
-					excluir "{session.name}"?
+					{t("sidebar.deleteConfirm", { name: session.name })}
 				</span>
 				<div className="flex gap-2 shrink-0">
 					<button
 						onClick={() => onDelete(session)}
 						className="text-xs text-destructive hover:underline"
 					>
-						excluir
+						{t("sidebar.delete")}
 					</button>
 					<button
 						onClick={() => setConfirming(false)}
 						className="text-xs text-muted-foreground hover:underline"
 					>
-						cancelar
+						{t("common.cancel")}
 					</button>
 				</div>
 			</div>
@@ -72,7 +73,7 @@ export default function SessionItem({
 				</span>
 				<button
 					onClick={() => setConfirming(true)}
-					aria-label={`Excluir sessão ${session.name}`}
+					aria-label={t("sidebar.deleteAria", { name: session.name })}
 					className="hidden shrink-0 text-muted-foreground hover:text-destructive group-hover:block"
 				>
 					<Trash2 size={13} />

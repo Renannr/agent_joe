@@ -1,6 +1,6 @@
 const SESSION_PATH_RE = /^\/chat\/([^/]+)\/?$/;
 
-/** /chat/<session_id> → session id; qualquer outro path = "novo chat". */
+/** /chat/<session_id> → session id; any other path = "new chat". */
 export function parseSessionId(
 	pathname: string = window.location.pathname,
 ): string | null {
@@ -8,12 +8,12 @@ export function parseSessionId(
 	return match ? decodeURIComponent(match[1]) : null;
 }
 
-/** Espelha a sessão ativa na URL (chat compartilhável pelo link). */
+/** Mirror the active session in the URL (chat shareable by link). */
 export function pushChatRoute(sessionId: string): void {
 	window.history.pushState(null, "", `/chat/${encodeURIComponent(sessionId)}`);
 }
 
-/** Volta para a raiz (novo chat). */
+/** Back to root (new chat). */
 export function pushHomeRoute(): void {
 	window.history.pushState(null, "", "/");
 }

@@ -7,9 +7,8 @@ function replaceLast(blocks: MessageBlock[], block: MessageBlock): MessageBlock[
 }
 
 /**
- * Aplica um evento do stream ao estado de blocos da mensagem:
- * thinking/response/error concatenam no último bloco do mesmo tipo;
- * tool_call entra no último grupo (ou cria um); user_input vira bloco novo.
+ * Apply a stream event to the message block state: thinking/response/error
+ * append to the last block of the same type; tool_call joins the last group.
  */
 export function appendChatEvent(
 	blocks: MessageBlock[],
@@ -54,8 +53,8 @@ export function appendChatEvent(
 	}
 
 	if (event.type === "approval") {
-		// Comandos gateados do mesmo pause fundem num bloco só — o continue
-		// é tudo-ou-nada, então as decisões precisam viajar juntas.
+		// Gated commands from the same pause merge into one block — the
+		// continue is all-or-nothing, so decisions must travel together.
 		const request = {
 			tool_call_id: event.tool_call_id,
 			tool_name: event.tool_name,
@@ -73,13 +72,13 @@ export function appendChatEvent(
 	return [...blocks, { type: "user_input", fields: event.fields ?? [], answered: false }];
 }
 
-/** Texto da primeira resposta — o conteúdo da bolha do usuário. */
+/** Text of the first response — the content of the user bubble. */
 export function firstResponseText(blocks: MessageBlock[]): string {
 	const first = blocks[0];
 	return first?.type === "response" ? first.content : "";
 }
 
-/** Índice da última mensagem do agente (a "principal" da conversa), ou -1. */
+/** Index of the last agent message (the conversation's "main" one), or -1. */
 export function lastAgentIndex(messages: ChatMessage[]): number {
 	return messages.reduce((acc, m, i) => (m.role === "agent" ? i : acc), -1);
 }

@@ -13,15 +13,8 @@ import UserInputBlock from "./userInputBlock";
 import TypingDots from "./typingDots";
 
 /**
- * Dispatcher de blocos de uma mensagem do agente. Todas as tool calls
- * viram uma linha do tempo de ações posicionada no primeiro grupo
- * (derivação pura em lib/actions.ts); pensamentos que antecedem
- * chamadas viajam para dentro do elemento de ações.
- *
- * Memo: as mensagens antigas recebem props estáveis (o array de blocos
- * não muda e os callbacks vêm de useChatSession com useCallback([])),
- * então nem re-renderizam enquanto outra mensagem faz streaming — sem
- * isso, cada token reparseava o markdown da conversa inteira.
+ * Block dispatcher for agent messages; tool calls become one actions
+ * timeline (see lib/actions.ts). Memo: old messages don't re-render.
  */
 function MessageBlocks({
 	blocks,
@@ -35,7 +28,7 @@ function MessageBlocks({
 	blocks: MessageBlock[];
 	isStreaming?: boolean;
 	msgId: string;
-	/** Esta mensagem é a última do agente na conversa (a "principal"). */
+	/** This message is the agent's last one in the conversation (the "main" one). */
 	isLatestAgent?: boolean;
 	onUserInputSubmit: (
 		msgId: string,
@@ -53,13 +46,12 @@ function MessageBlocks({
 	const { groups, firstToolIdx, shimmer } = getMessageActions(blocks, isStreaming);
 
 	return (
-		// max-w-full: com items-start a raiz mede fit-content; um rótulo
-		// nowrap dentro (linha de ferramenta longa) eleva o min-content e
-		// estoura a largura da linha — o max-width devolve o clamp.
+		// max-w-full: with items-start the root measures fit-content; a nowrap
+		// label inside raises min-content past the row — max-width clamps it.
 		<div className="flex flex-col gap-1.5 items-start min-w-0 max-w-full">
 			{blocks.map((block, i) => {
 				if (block.type === "thinking") {
-					// Pensamento que antecede tool calls vive dentro do "ações".
+					// A thought preceding tool calls lives inside the "actions" element.
 					if (blocks[i + 1]?.type === "tool_call_group") return null;
 					return (
 						<ThinkingBlock

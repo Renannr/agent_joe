@@ -1,14 +1,12 @@
 import { Check, ShieldAlert, X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { describeTool } from "@/lib/actions";
 import { cn } from "@/lib/utils";
 import type { ApprovalDecision, ApprovalRequest } from "@/models/chat";
 
 /**
- * Caixa de aprovação de comandos: ferramentas gateadas (run_shell, execução
- * de Python) pausam o run até o usuário decidir. A caixa mostra os arguments
- * exatos da chamada — o humano é o filtro. View pura: cada clique é avisado
- * ao dono via callback; quem decide quando disparar o continue é o store
- * (tudo-ou-nada: só continua com todas as decisões do bloco tomadas).
+ * Command approval box: gated tools pause the run until the user decides.
+ * Shows the exact call arguments — the human is the filter.
  */
 export default function ApprovalBlock({
 	requests,
@@ -19,11 +17,12 @@ export default function ApprovalBlock({
 	decisions: Record<string, ApprovalDecision>;
 	onResolve: (toolCallId: string, decision: ApprovalDecision) => void;
 }) {
+	const { t } = useTranslation();
 	return (
 		<div className="rounded-2xl rounded-bl-sm border border-border bg-secondary px-4 py-3 flex flex-col gap-3 w-full max-w-md">
 			<div className="flex items-center gap-1.5 text-xs font-mono text-muted-foreground">
 				<ShieldAlert size={13} />
-				aprovação necessária
+				{t("chat.approvalNeeded")}
 			</div>
 
 			{requests.map((req) => {
@@ -55,7 +54,7 @@ export default function ApprovalBlock({
 								) : (
 									<X size={12} />
 								)}
-								{decision === "approve" ? "aprovado" : "rejeitado"}
+								{decision === "approve" ? t("chat.approved") : t("chat.rejected")}
 							</div>
 						) : (
 							<div className="flex items-center justify-end gap-2">
@@ -64,14 +63,14 @@ export default function ApprovalBlock({
 									className="flex items-center gap-1.5 text-xs font-mono px-3 py-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
 								>
 									<X size={12} />
-									rejeitar
+									{t("chat.reject")}
 								</button>
 								<button
 									onClick={() => onResolve(req.tool_call_id, "approve")}
 									className="flex items-center gap-1.5 text-xs font-mono px-3 py-1.5 rounded-lg bg-foreground text-background hover:opacity-90 transition-opacity"
 								>
 									<Check size={12} />
-									aprovar
+									{t("chat.approve")}
 								</button>
 							</div>
 						)}
@@ -82,7 +81,7 @@ export default function ApprovalBlock({
 	);
 }
 
-/** Arguments da chamada: strings (comando, código) cruas, o resto em JSON. */
+/** Call arguments: strings (command, code) raw, the rest as JSON. */
 function formatArgs(args: Record<string, unknown>): string {
 	return Object.entries(args ?? {})
 		.map(([key, value]) => {

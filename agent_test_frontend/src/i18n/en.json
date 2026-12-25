@@ -1,0 +1,162 @@
+{
+  "header": {
+    "group": {
+      "default": "Default",
+      "gruvbox": "Gruvbox"
+    },
+    "language": "Switch language"
+  },
+  "common": {
+    "cancel": "cancel"
+  },
+  "chat": {
+    "inputPlaceholder": "Type a message...",
+    "emptyMessages": "no messages yet",
+    "thinking": "thinking...",
+    "thought": "thought",
+    "actions_one": "{{count}} action",
+    "actions_other": "{{count}} actions",
+    "executing": "· running…",
+    "noParameters": "(no parameters)",
+    "answerSent": "answer sent",
+    "yes": "yes",
+    "no": "no",
+    "send": "send",
+    "approvalNeeded": "approval required",
+    "approved": "approved",
+    "rejected": "rejected",
+    "reject": "reject",
+    "approve": "approve"
+  },
+  "sidebar": {
+    "newChat": "New chat",
+    "loadingSessions": "loading sessions...",
+    "emptySessions": "no sessions yet",
+    "deleteConfirm": "delete \"{{name}}\"?",
+    "delete": "delete",
+    "deleteAria": "Delete session {{name}}"
+  },
+  "errors": {
+    "connect": "Error connecting to the server.",
+    "continue": "Error continuing.",
+    "loadSession": "Could not load the session.",
+    "deleteSession": "Could not delete the session."
+  },
+  "tools": {
+    "*": {
+      "label": "running tool",
+      "plural_one": "running tool {{count}} time",
+      "plural_other": "running tool {{count}} times"
+    },
+    "genericCalls_one": "{{count}} call to {{tool}}",
+    "genericCalls_other": "{{count}} calls to {{tool}}",
+    "extract_text": {
+      "label": "searching the web",
+      "plural_one": "searching the web {{count}} time",
+      "plural_other": "searching the web {{count}} times"
+    },
+    "extract_metadata_only": {
+      "label": "searching the web",
+      "plural_one": "searching the web {{count}} time",
+      "plural_other": "searching the web {{count}} times"
+    },
+    "crawl_website": {
+      "label": "browsing the site",
+      "plural_one": "searching the web {{count}} time",
+      "plural_other": "searching the web {{count}} times"
+    },
+    "html_to_text": {
+      "label": "extracting text from HTML"
+    },
+    "extract_batch": {
+      "label": "searching the web",
+      "plural_one": "searching the web {{count}} time",
+      "plural_other": "searching the web {{count}} times"
+    },
+    "read_file": {
+      "label": "reading file",
+      "plural_one": "reading {{count}} file",
+      "plural_other": "reading {{count}} files"
+    },
+    "edit_file": {
+      "label": "editing file",
+      "plural_one": "editing {{count}} file",
+      "plural_other": "editing {{count}} files"
+    },
+    "write_file": {
+      "label": "writing file",
+      "plural_one": "writing {{count}} file",
+      "plural_other": "writing {{count}} files"
+    },
+    "grep": {
+      "label": "searching for",
+      "emptyLabel": "searching the code",
+      "plural_one": "searching the code {{count}} time",
+      "plural_other": "searching the code {{count}} times"
+    },
+    "find": {
+      "label": "finding files",
+      "plural_one": "finding {{count}} file",
+      "plural_other": "finding {{count}} files"
+    },
+    "ls": {
+      "label": "listing",
+      "emptyLabel": "listing directory",
+      "plural_one": "listing {{count}} directory",
+      "plural_other": "listing {{count}} directories"
+    },
+    "list_files": {
+      "label": "listing files",
+      "plural_one": "listing {{count}} directory",
+      "plural_other": "listing {{count}} directories"
+    },
+    "run_python_code": {
+      "label": "running Python code",
+      "plural_one": "running {{count}} Python snippet",
+      "plural_other": "running {{count}} Python snippets"
+    },
+    "save_to_file_and_run": {
+      "label": "running file",
+      "emptyLabel": "running Python code",
+      "plural_one": "running {{count}} Python file",
+      "plural_other": "running {{count}} Python files"
+    },
+    "run_python_file_return_variable": {
+      "label": "running file",
+      "emptyLabel": "running Python code",
+      "plural_one": "running {{count}} Python file",
+      "plural_other": "running {{count}} Python files"
+    },
+    "pip_install_package": {
+      "label": "installing package"
+    },
+    "uv_pip_install_package": {
+      "label": "installing package"
+    },
+    "run_shell": {
+      "label": "running command"
+    },
+    "think": {
+      "label": "thinking",
+      "plural_one": "thinking {{count}} time",
+      "plural_other": "thinking {{count}} times"
+    },
+    "analyze": {
+      "label": "analyzing",
+      "plural_one": "analyzing {{count}} time",
+      "plural_other": "analyzing {{count}} times"
+    },
+    "update_user_memory": {
+      "label": "memorizing"
+    },
+    "get_skill_instructions": {
+      "label": "loading skill"
+    },
+    "get_skill_reference": {
+      "label": "reading skill reference"
+    },
+    "get_skill_script": {
+      "label": "reading skill script"
+    }
+  }
+}

@@ -1,14 +1,11 @@
 import { ChevronDown, Wrench } from "lucide-react";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { describeTool, groupLabel, hasArgs, type ActionGroup } from "@/lib/actions";
 
 /**
- * Elemento de ações: uma linha do tempo de passos (pensamento → chamadas).
- * Aberta por padrão enquanto a resposta é a atual (streaming ou última da
- * conversa) e colapsa sozinha quando ela deixa de ser a principal.
- *
- * View pura: a derivação dos grupos/labels vive em lib/actions.ts; aqui só
- * o estado efêmero de abertura/fechamento (dono deste componente).
+ * Actions timeline (thought → calls). Pure view: group/label derivation
+ * lives in lib/actions.ts; open/close state belongs to this component.
  */
 export default function ToolCallBlock({
 	groups,
@@ -16,18 +13,16 @@ export default function ToolCallBlock({
 	defaultOpen,
 }: {
 	groups: ActionGroup[];
-	/** Quando true, há ação em execução agora — o cabeçalho ganha o shimmer. */
 	shimmer?: boolean;
-	/** Aberta enquanto a resposta for a principal da conversa. */
 	defaultOpen?: boolean;
 }) {
+	const { t } = useTranslation();
 	const [open, setOpen] = useState(!!defaultOpen);
 	const [openRows, setOpenRows] = useState<Set<string>>(new Set());
 	const [openThoughts, setOpenThoughts] = useState<Set<number>>(new Set());
 
-	// Segue o estado "resposta principal": abre enquanto é a atual e colapsa
-	// quando a conversa passa adiante dela. Ajuste durante o render (e não em
-	// effect) — evita a cascata de renders do setState no effect.
+	// Follow the "latest response" state: open while current, collapse when
+	// the conversation moves on. Adjust during render to avoid effect cascades.
 	const [prevDefaultOpen, setPrevDefaultOpen] = useState(defaultOpen);
 	if (defaultOpen !== prevDefaultOpen) {
 		setPrevDefaultOpen(defaultOpen);
@@ -64,8 +59,8 @@ export default function ToolCallBlock({
 		});
 
 	return (
-		// max-w-full: mesma razão da raiz dos blocos — sem clamp, o min-content
-		// de um rótulo nowrap (truncate) dimensiona o elemento para além da linha.
+		// max-w-full: without the clamp, a nowrap label's min-content sizes
+		// the element past the row width.
 		<div className="min-w-0 max-w-full">
 			<button
 				type="button"
@@ -74,10 +69,10 @@ export default function ToolCallBlock({
 			>
 				<Wrench size={12} className="shrink-0" />
 				<span className={shimmer ? "tool-shimmer" : ""}>
-					{n} {n === 1 ? "ação" : "ações"}
+					{t("chat.actions", { count: n })}
 				</span>
 				{shimmer && (
-					<span className="text-muted-foreground/60">· executando…</span>
+					<span className="text-muted-foreground/60">{t("chat.executing")}</span>
 				)}
 				<ChevronDown
 					size={12}
@@ -96,7 +91,7 @@ export default function ToolCallBlock({
 								key={gi}
 								className={`flex gap-2.5 ${isLast ? "" : "pb-2.5"}`}
 							>
-								{/* trilho: nó do passo + linha conectora */}
+								{/* rail: step node + connector line */}
 								<div
 									className="flex shrink-0 flex-col items-center"
 									aria-hidden="true"
@@ -111,7 +106,7 @@ export default function ToolCallBlock({
 									<span className="w-px flex-1 bg-border" />
 								</div>
 
-								{/* conteúdo do passo */}
+								{/* step content */}
 								<div className="flex min-w-0 flex-1 flex-col gap-1">
 									{g.thought && (
 										<button
@@ -164,7 +159,7 @@ export default function ToolCallBlock({
 																<pre className="text-[11px] leading-relaxed whitespace-pre-wrap break-all text-muted-foreground">
 																	{hasArgs(tc)
 																		? JSON.stringify(tc.arguments, null, 2)
-																		: "(sem parâmetros)"}
+																		: t("chat.noParameters")}
 																</pre>
 															</div>
 														))}

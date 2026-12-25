@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { formatDateTime } from "@/lib/format";
 import { firstResponseText, lastAgentIndex } from "@/lib/messages";
@@ -6,11 +7,6 @@ import type { ApprovalDecision, ChatMessage } from "@/models/chat";
 import MessageBlocks from "./messageBlock";
 import UserMessage from "./userMessage";
 
-/**
- * Lista de mensagens: bolha do usuário à direita, blocos do agente à
- * esquerda. O acompanhamento de scroll é comportamento de view
- * (useAutoScroll sobre o container com overflow).
- */
 export default function MessageList({
 	messages,
 	isLoading,
@@ -19,7 +15,6 @@ export default function MessageList({
 	onApprovalResolve,
 }: {
 	messages: ChatMessage[];
-	/** Há um stream em andamento — define o modo de scroll. */
 	isLoading?: boolean;
 	onUserInputSubmit: (
 		msgId: string,
@@ -34,6 +29,7 @@ export default function MessageList({
 		decision: ApprovalDecision,
 	) => void;
 }) {
+	const { t } = useTranslation();
 	const containerRef = useAutoScroll(messages, isLoading);
 	const lastAgentIdx = lastAgentIndex(messages);
 
@@ -42,7 +38,7 @@ export default function MessageList({
 			<div className="max-w-3xl mx-auto flex flex-col gap-4">
 				{messages.length === 0 && (
 					<p className="text-center text-muted-foreground text-sm mt-24 select-none">
-						nenhuma mensagem ainda
+						{t("chat.emptyMessages")}
 					</p>
 				)}
 

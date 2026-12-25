@@ -1,9 +1,8 @@
 import type { ChatStreamEvent } from "@/models/chat";
 
 /**
- * Converte o corpo de uma resposta SSE em eventos tipados.
- * Cada mensagem é um bloco `data: {...}` terminado por linha em branco.
- * Chunk malformado é ignorado (mesma tolerância do parser original).
+ * Convert an SSE response body into typed events. Each message is a
+ * `data: {...}` block ended by a blank line; malformed chunks are skipped.
  */
 export async function* parseSseEvents(
 	body: ReadableStream<Uint8Array>,
@@ -25,7 +24,7 @@ export async function* parseSseEvents(
 			try {
 				yield JSON.parse(chunk.slice(6)) as ChatStreamEvent;
 			} catch {
-				// chunk malformado, ignora
+				// malformed chunk — ignore
 			}
 		}
 	}

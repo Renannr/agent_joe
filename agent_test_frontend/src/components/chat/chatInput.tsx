@@ -1,13 +1,10 @@
 import { useState } from "react";
 import { ArrowUp, Square } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
-/**
- * Barra de envio. O rascunho do texto é estado local (a dona é esta
- * componente) — limpo após cada envio, sem subir para a página.
- */
 export default function ChatInput({
 	isLoading,
 	onSend,
@@ -17,6 +14,7 @@ export default function ChatInput({
 	onSend: (text: string) => void;
 	onStop: () => void;
 }) {
+	const { t } = useTranslation();
 	const [input, setInput] = useState("");
 
 	const submit = () => {
@@ -38,7 +36,7 @@ export default function ChatInput({
 					value={input}
 					onChange={(e) => setInput(e.target.value)}
 					onKeyDown={handleKeyDown}
-					placeholder="Digite uma mensagem..."
+					placeholder={t("chat.inputPlaceholder")}
 					rows={1}
 					className={cn(
 						"resize-none font-mono text-sm rounded-xl",
