@@ -31,6 +31,28 @@ def _sse(event: SSEEvent) -> str:
     return "data: " + event.model_dump_json() + "\n\n"
 
 
+def _tool_error_message(event: RunOutputEvent, error: object) -> str:
+    """Condenses a raw tool failure into a readable one-liner.
+
+    Pydantic arg validation (hallucinated params from the model) produces a
+    multi-line dump with a URL — too noisy for the front's error block.
+    """
+    text = str(error or "").strip()
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    if lines and "validation error" in lines[0].lower():
+        # Dump shape: header, field name, indented reason with "[type=...]" suffix.
+        tool_name = getattr(getattr(event, "tool", None), "tool_name", None)
+        who = f"Tool '{tool_name}'" if tool_name else "Tool"
+        field = lines[1] if len(lines) > 1 else ""
+        reason = lines[2].split(" [")[0] if len(lines) > 2 else "invalid parameters"
+        if field:
+            reason = f"{reason[0].lower()}{reason[1:]} on '{field}'"
+        return f"{who} call failed: {reason}."
+    if not text:
+        return "Tool call failed."
+    return text if len(text) <= 160 else text[:157] + "…"
+
+
 async def stream_run_events(
     run_generator: AsyncIterator[RunOutputEvent],
 ) -> AsyncGenerator[str, None]:
@@ -56,7 +78,10 @@ async def stream_run_events(
             # Surface failures explicitly: the front shows an error block
             # instead of the run vanishing silently.
             error = getattr(event, "content", None) or getattr(event, "error", None)
-            yield _sse(ErrorEvent(content=str(error or "Error during execution.")))
+            if event.event == RunEvent.tool_call_error:
+                yield _sse(ErrorEvent(content=_tool_error_message(event, error)))
+            else:
+                yield _sse(ErrorEvent(content=str(error or "Error during execution.")))
 
         elif event.event == RunEvent.run_cancelled:
             reason = getattr(event, "reason", None)
