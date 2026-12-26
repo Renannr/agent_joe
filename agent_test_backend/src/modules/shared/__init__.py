@@ -1,0 +1,1 @@
+"""Módulos compartilhados entre chat e sessions (DTOs e pause store)."""

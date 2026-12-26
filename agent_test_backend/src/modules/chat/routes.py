@@ -4,8 +4,8 @@ from fastapi import HTTPException, APIRouter
 from fastapi.responses import StreamingResponse
 from agno.agent import RunEvent, RunOutputEvent
 
-from src.agents.agent_joe import get_joe
-from src.routes.agent.models import (
+from src.ai_modules.agents.agent_joe import get_joe
+from src.modules.chat.models import (
     ApprovalEvent,
     ChatRequest,
     ContinueRequest,
@@ -16,8 +16,8 @@ from src.routes.agent.models import (
     ToolCallEvent,
     UserInputEvent,
 )
-from src.routes.business.models import UserInputFieldDTO
-from src.shared.pause_store import paused_state, reset_paused_state
+from src.modules.shared.models import UserInputFieldDTO
+from src.modules.shared.pause_store import paused_state, reset_paused_state
 from src.shared.settings import get_settings
 
 chat_router = APIRouter()

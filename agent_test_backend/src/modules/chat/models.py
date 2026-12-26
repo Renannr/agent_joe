@@ -1,16 +1,11 @@
 from pydantic import BaseModel, Field
 from typing import Literal, Optional
 
-from src.routes.business.models import (
+from src.modules.shared.models import (
     ApprovalRequestDTO,
     ToolCallDTO,
     UserInputFieldDTO,
 )
-
-
-class AgentSummary(BaseModel):
-    id: str
-    name: str
 
 
 class ChatRequest(BaseModel):
