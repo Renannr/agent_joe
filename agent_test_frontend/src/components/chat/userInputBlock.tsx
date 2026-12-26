@@ -47,7 +47,7 @@ export default function UserInputBlock({
 	}
 
 	return (
-		<div className="rounded-2xl rounded-bl-sm border border-border bg-secondary px-4 py-3 flex flex-col gap-3 w-full max-w-sm">
+		<div className="rounded-2xl rounded-bl-sm border border-border bg-secondary px-4 py-3 flex flex-col gap-3 w-full max-w-sm shadow-md">
 			{fields.map((field) => (
 				<div key={field.field_name} className="flex flex-col gap-1">
 					<label className="text-xs text-muted-foreground font-mono leading-snug">

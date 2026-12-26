@@ -19,7 +19,7 @@ export default function ApprovalBlock({
 }) {
 	const { t } = useTranslation();
 	return (
-		<div className="rounded-2xl rounded-bl-sm border border-border bg-secondary px-4 py-3 flex flex-col gap-3 w-full max-w-md">
+		<div className="rounded-2xl rounded-bl-sm border border-border bg-secondary px-4 py-3 flex flex-col gap-3 w-full max-w-md shadow-md">
 			<div className="flex items-center gap-1.5 text-xs font-mono text-muted-foreground">
 				<ShieldAlert size={13} />
 				{t("chat.approvalNeeded")}
