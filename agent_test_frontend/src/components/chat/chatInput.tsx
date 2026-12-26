@@ -10,6 +10,7 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Textarea } from "@/components/ui/textarea";
+import SessionMetricsBadge from "./sessionMetricsBadge";
 import { cn } from "@/lib/utils";
 import { useAgentsStore } from "@/stores/agentsStore";
 import { useChatStore } from "@/stores/chatStore";
@@ -28,6 +29,8 @@ export default function ChatInput({
 	const { t } = useTranslation();
 	const { agents, selectedId, setSelected, loadAgents } = useAgentsStore();
 	const { autoApprove, setAutoApprove } = useChatStore();
+	const sessionId = useChatStore((s) => s.sessionId);
+	const hasMessages = useChatStore((s) => s.messages.length > 0);
 	const [input, setInput] = useState("");
 
 	// Idempotent: the store fetches once per page load.
@@ -67,7 +70,9 @@ export default function ChatInput({
 
 	return (
 		<div className="px-4 pb-4 pt-2">
-			<div className="max-w-3xl mx-auto flex flex-col gap-1 rounded-2xl border border-border bg-background shadow-xl px-3 py-2 focus-within:border-ring">
+			<div className="relative max-w-3xl mx-auto">
+				{hasMessages && <SessionMetricsBadge sessionId={sessionId} />}
+				<div className="flex flex-col gap-1 rounded-2xl border border-border bg-background shadow-xl px-3 py-2 focus-within:border-ring">
 				<Textarea
 					ref={textareaRef}
 					value={input}
@@ -160,6 +165,7 @@ export default function ChatInput({
 							</Button>
 						)}
 					</div>
+				</div>
 				</div>
 			</div>
 		</div>

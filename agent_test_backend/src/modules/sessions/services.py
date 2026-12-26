@@ -9,6 +9,7 @@ from src.modules.sessions.models import (
     BlockDTO,
     MessageDTO,
     SessionHistoryResponse,
+    SessionMetricsResponse,
     SessionSummary,
 )
 from src.modules.shared.models import (
@@ -136,6 +137,46 @@ def count_sessions(include_empty: bool) -> int:
         return int(row["n"])
     finally:
         conn.close()
+
+
+def build_session_metrics(session_id: str) -> Optional[SessionMetricsResponse]:
+    """Aggregated token/tool stats over the session's runs; None if unknown."""
+    conn = _connect()
+    try:
+        exists = conn.execute(
+            "SELECT 1 FROM agno_sessions WHERE session_id = ?", (session_id,)
+        ).fetchone()
+        if exists is None:
+            return None
+        rows = conn.execute(
+            "SELECT run_data FROM agno_runs WHERE session_id = ?",
+            (session_id,),
+        ).fetchall()
+    finally:
+        conn.close()
+
+    tokens_in = tokens_out = total_tokens = thinking_tokens = tool_calls = 0
+    for row in rows:
+        try:
+            data = json.loads(row["run_data"])
+        except (json.JSONDecodeError, TypeError):
+            continue
+        metrics = data.get("metrics") or {}
+        tokens_in += int(metrics.get("input_tokens") or 0)
+        tokens_out += int(metrics.get("output_tokens") or 0)
+        total_tokens += int(metrics.get("total_tokens") or 0)
+        thinking_tokens += int(metrics.get("reasoning_tokens") or 0)
+        tool_calls += len(data.get("tools") or [])
+
+    return SessionMetricsResponse(
+        session_id=session_id,
+        tokens_in=tokens_in,
+        tokens_out=tokens_out,
+        total_tokens=total_tokens,
+        thinking_tokens=thinking_tokens,
+        tool_calls=tool_calls,
+        runs=len(rows),
+    )
 
 
 def _tool_call_dto(

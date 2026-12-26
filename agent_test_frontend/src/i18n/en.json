@@ -30,7 +30,16 @@
     "rejected": "rejected",
     "reject": "reject",
     "approve": "approve",
-    "autoApproveTools": "auto-approve"
+    "autoApproveTools": "auto-approve",
+    "metricsTitle": "session metrics",
+    "metricsLoading": "loading metrics...",
+    "metricsError": "metrics unavailable",
+    "tokensIn": "tokens in",
+    "tokensOut": "tokens out",
+    "totalTokens": "total tokens",
+    "thinkingTokens": "thinking tokens",
+    "toolCalls": "tool calls",
+    "runs": "runs"
   },
   "sidebar": {
     "newChat": "New chat",

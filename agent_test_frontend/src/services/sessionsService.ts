@@ -6,7 +6,7 @@ import type {
 	ToolCall,
 	UserInputField,
 } from "@/models/chat";
-import type { SessionSummary } from "@/models/session";
+import type { SessionMetrics, SessionSummary } from "@/models/session";
 import { apiUrl } from "./http";
 
 // ---------- raw API formats (do not leak outside this service) ----------
@@ -108,6 +108,15 @@ export async function getSessionMessages(
 				.filter((b): b is MessageBlock => b !== null),
 		}))
 		.filter((m) => m.blocks.length > 0);
+}
+
+/** GET /api/sessions/{id}/metrics — aggregated token/tool stats. */
+export async function getSessionMetrics(
+	sessionId: string,
+): Promise<SessionMetrics> {
+	const res = await fetch(apiUrl(`/api/sessions/${sessionId}/metrics`));
+	if (!res.ok) throw new Error(`HTTP ${res.status}`);
+	return (await res.json()) as SessionMetrics;
 }
 
 /** DELETE /api/sessions/{id} — 404 counts as success (already gone). */

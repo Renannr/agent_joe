@@ -153,3 +153,53 @@ def test_delete_session_success(client, fake_db):
 def test_delete_session_not_found(client, fake_db):
     res = client.delete("/api/sessions/sess-fantasma")
     assert res.status_code == 404
+
+
+def _run_data_metrics(tokens_in, tokens_out, reasoning=0, tools=0):
+    run: dict = {
+        "messages": [],
+        "metrics": {
+            "input_tokens": tokens_in,
+            "output_tokens": tokens_out,
+            "total_tokens": tokens_in + tokens_out,
+            "reasoning_tokens": reasoning,
+        },
+    }
+    if tools:
+        run["tools"] = [{"tool_name": "ls"} for _ in range(tools)]
+    return json.dumps(run)
+
+
+def test_session_metrics_aggregates_runs(client, temp_sqlite):
+    _seed(
+        temp_sqlite,
+        "s1",
+        100,
+        [
+            (_run_data_metrics(100, 20, reasoning=5, tools=2), 150),
+            (_run_data_metrics(50, 10, tools=1), 200),
+        ],
+    )
+    res = client.get("/api/sessions/s1/metrics")
+    assert res.status_code == 200
+    assert res.json() == {
+        "session_id": "s1",
+        "tokens_in": 150,
+        "tokens_out": 30,
+        "total_tokens": 180,
+        "thinking_tokens": 5,
+        "tool_calls": 3,
+        "runs": 2,
+    }
+
+
+def test_session_metrics_run_without_metrics_counts_zero(client, temp_sqlite):
+    _seed(temp_sqlite, "s1", 100, [(_run_data("ola"), 150)])
+    body = client.get("/api/sessions/s1/metrics").json()
+    assert body["tokens_in"] == 0
+    assert body["tool_calls"] == 0
+    assert body["runs"] == 1
+
+
+def test_session_metrics_404(client, temp_sqlite):
+    assert client.get("/api/sessions/sess-fantasma/metrics").status_code == 404
