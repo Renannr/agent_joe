@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ArrowUp, Check, ChevronDown, Globe, Square, Upload } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -11,6 +12,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { useAgentsStore } from "@/stores/agentsStore";
+import { useChatStore } from "@/stores/chatStore";
 
 export default function ChatInput({
 	isLoading,
@@ -23,6 +25,7 @@ export default function ChatInput({
 }) {
 	const { t } = useTranslation();
 	const { agents, selectedId, setSelected, loadAgents } = useAgentsStore();
+	const { autoApprove, setAutoApprove } = useChatStore();
 	const [input, setInput] = useState("");
 
 	// Idempotent: the store fetches once per page load.
@@ -76,6 +79,21 @@ export default function ChatInput({
 						>
 							<Globe size={16} />
 						</Button>
+						{/* Label não associa a um button (Radix): o clique vai no span. */}
+						<div className="flex items-center gap-1.5 select-none">
+							<Checkbox
+								checked={autoApprove}
+								onCheckedChange={(checked) => setAutoApprove(checked === true)}
+								aria-label={t("chat.autoApproveTools")}
+								className="size-3.5 rounded-[3px]"
+							/>
+							<span
+								onClick={() => setAutoApprove(!autoApprove)}
+								className="cursor-pointer text-xs text-muted-foreground hover:text-foreground"
+							>
+								{t("chat.autoApproveTools")}
+							</span>
+						</div>
 					</div>
 					<div className="flex items-center gap-1">
 						<DropdownMenu>

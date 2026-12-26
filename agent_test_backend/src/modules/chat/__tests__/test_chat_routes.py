@@ -3,6 +3,7 @@ from types import SimpleNamespace
 
 from agno.agent import RunEvent
 
+from src.modules.chat.routes import MAX_AUTO_CONTINUES
 from src.modules.shared.pause_store import paused_state
 
 
@@ -214,6 +215,85 @@ def test_chat_pause_first_schema_wins_the_form(client, fake_joe):
     assert len(events) == 1
     assert events[0]["type"] == "user_input"
     assert [f["field_name"] for f in events[0]["fields"]] == ["a"]
+
+
+def test_chat_auto_approve_confirms_and_continues_in_same_stream(client, fake_joe):
+    req = _RecordedReq(gate=_tool(), needs_confirmation=True)
+    fake_joe.events = [
+        _event(
+            RunEvent.run_paused,
+            run_id="run-1",
+            session_id="sess-1",
+            requirements=[req],
+        ),
+    ]
+
+    async def _continued(*args, **kwargs):
+        fake_joe.acontinue_calls.append({"args": args, "kwargs": kwargs})
+        yield _event(RunEvent.run_content, reasoning_content=None, content="executado")
+
+    fake_joe.acontinue_run = _continued
+
+    res = client.post("/api/chat", json={"message": "oi", "auto_approve": True})
+    # The pause stays invisible (no approval event); what surfaces is the
+    # continued stream's output.
+    assert _events(res.text) == [{"type": "response", "content": "executado"}]
+    assert req.confirmed is True
+    assert len(fake_joe.acontinue_calls) == 1
+    kwargs = fake_joe.acontinue_calls[0]["kwargs"]
+    assert kwargs["run_id"] == "run-1"
+    assert kwargs["session_id"] == "sess-1"
+    assert kwargs["requirements"] == [req]
+    # Continued run completed: the pause slot is cleared.
+    assert paused_state["requirements"] is None
+
+
+def test_chat_auto_approve_leaves_questions_to_the_user(client, fake_joe):
+    schema = [SimpleNamespace(name="confirm", description="?", field_type=str)]
+    fake_joe.events = [
+        _event(
+            RunEvent.run_paused,
+            run_id="r-1",
+            session_id="s-1",
+            requirements=[_pause_req(schema=schema)],
+        ),
+    ]
+    res = client.post("/api/chat", json={"message": "oi", "auto_approve": True})
+    assert _events(res.text) == [
+        {
+            "type": "user_input",
+            "fields": [
+                {
+                    "field_name": "confirm",
+                    "field_description": "?",
+                    "field_type": "str",
+                }
+            ],
+        },
+    ]
+    assert fake_joe.acontinue_calls == []
+    # A question pause stays in the slot: it resolves via /chat/continue.
+    assert paused_state["requirements"] is not None
+
+
+def test_chat_auto_approve_cap_falls_back_to_manual(client, fake_joe):
+    # The fake replays the same pause on every continue: the model "insists"
+    # on gated calls forever; the cap must hand the pause back to the user.
+    req = _RecordedReq(gate=_tool(), needs_confirmation=True)
+    fake_joe.events = [
+        _event(
+            RunEvent.run_paused,
+            run_id="r-1",
+            session_id="s-1",
+            requirements=[req],
+        ),
+    ]
+    res = client.post("/api/chat", json={"message": "oi", "auto_approve": True})
+    assert len(fake_joe.acontinue_calls) == MAX_AUTO_CONTINUES
+    events = _events(res.text)
+    assert len(events) == 1
+    assert events[0]["type"] == "approval"
+    assert events[0]["tool_call_id"] == "tc-1"
 
 
 def test_chat_continue_without_pause_returns_400(client):

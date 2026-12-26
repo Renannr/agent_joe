@@ -5,6 +5,8 @@ interface ChatRequestOptions {
 	message: string;
 	sessionId: string;
 	signal: AbortSignal;
+	/** When true, the backend confirms gated tool calls server-side (no approval pause). */
+	autoApprove?: boolean;
 }
 
 interface ContinueRequestOptions {
@@ -20,11 +22,16 @@ export async function postChatMessage({
 	message,
 	sessionId,
 	signal,
+	autoApprove,
 }: ChatRequestOptions): Promise<Response> {
 	const res = await fetch(apiUrl("/api/chat"), {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify({ message, session_id: sessionId }),
+		body: JSON.stringify({
+			message,
+			session_id: sessionId,
+			auto_approve: autoApprove ?? false,
+		}),
 		signal,
 	});
 	if (!res.ok) throw new Error(`HTTP ${res.status}`);

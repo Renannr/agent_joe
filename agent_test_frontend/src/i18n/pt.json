@@ -29,7 +29,8 @@
     "approved": "aprovado",
     "rejected": "rejeitado",
     "reject": "rejeitar",
-    "approve": "aprovar"
+    "approve": "aprovar",
+    "autoApproveTools": "auto-aprovar"
   },
   "sidebar": {
     "newChat": "Novo chat",
