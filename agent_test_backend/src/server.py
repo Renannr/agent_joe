@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from src.routes import agents_router, chat_router, sessions_router
+from src.modules import agents_router, chat_router, sessions_router
 
 app = FastAPI()
 

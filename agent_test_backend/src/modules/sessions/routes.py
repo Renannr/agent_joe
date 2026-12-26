@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException, Query
 
-from src.routes.business.models import SessionHistoryResponse, SessionListResponse
-from src.routes.business.sessions_service import (
+from src.modules.sessions.models import SessionHistoryResponse, SessionListResponse
+from src.modules.sessions.services import (
     build_session_history,
     fetch_sessions,
     remove_session,

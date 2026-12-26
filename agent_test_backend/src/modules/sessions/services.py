@@ -5,16 +5,18 @@ from typing import Optional
 
 from agno.db.sqlite import SqliteDb
 
-from src.shared.pause_store import paused_state
-from src.routes.business.models import (
-    ApprovalRequestDTO,
+from src.modules.sessions.models import (
     BlockDTO,
     MessageDTO,
     SessionHistoryResponse,
     SessionSummary,
+)
+from src.modules.shared.models import (
+    ApprovalRequestDTO,
     ToolCallDTO,
     UserInputFieldDTO,
 )
+from src.modules.shared.pause_store import paused_state
 
 DB_FILE = "joe_memory.db"
 
