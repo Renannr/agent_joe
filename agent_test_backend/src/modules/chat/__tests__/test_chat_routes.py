@@ -105,6 +105,43 @@ def test_chat_error_and_cancelled_events(client, fake_joe):
     assert _events(res.text) == [{"type": "error", "content": "cancelado"}]
 
 
+def test_chat_tool_call_error_dump_is_summarized(client, fake_joe):
+    dump = (
+        "1 validation error for ReasoningTools.think\n"
+        "next_action\n"
+        "  Unexpected keyword argument [type=unexpected_keyword_argument, "
+        "input_value='continue', input_type=str]\n"
+        "    For further information visit https://errors.pydantic.dev/2.13/v/unexpected_keyword_argument"
+    )
+    fake_joe.events = [
+        _event(
+            RunEvent.tool_call_error,
+            tool=SimpleNamespace(tool_name="think"),
+            error=dump,
+        ),
+    ]
+    res = client.post("/api/chat", json={"message": "oi"})
+    assert _events(res.text) == [
+        {
+            "type": "error",
+            "content": "Tool 'think' call failed: unexpected keyword argument on 'next_action'.",
+        },
+    ]
+
+
+def test_chat_tool_call_error_without_tool_falls_back(client, fake_joe):
+    dump = (
+        "1 validation error for SomeTool.method\n"
+        "weird_field\n"
+        "  Field required [type=missing, input_value={}, input_type=dict]"
+    )
+    fake_joe.events = [_event(RunEvent.tool_call_error, error=dump)]
+    res = client.post("/api/chat", json={"message": "oi"})
+    (event,) = _events(res.text)
+    assert event["type"] == "error"
+    assert event["content"] == "Tool call failed: field required on 'weird_field'."
+
+
 def test_chat_pause_emits_approval_and_fills_state(client, fake_joe):
     req = _pause_req(gate=_tool(), needs_confirmation=True)
     fake_joe.events = [
