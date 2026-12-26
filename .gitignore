@@ -250,3 +250,7 @@ __marimo__/
 
 # Generated reports
 reports/
+
+# Tooling locais (playwright-mcp, qwen cli)
+.playwright-mcp/
+.qwen/
