@@ -42,3 +42,13 @@ class SessionSummary(BaseModel):
 class SessionListResponse(BaseModel):
     sessions: list[SessionSummary]
     total: int
+
+
+class SessionMetricsResponse(BaseModel):
+    session_id: str
+    tokens_in: int
+    tokens_out: int
+    total_tokens: int
+    thinking_tokens: int
+    tool_calls: int
+    runs: int

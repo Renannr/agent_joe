@@ -1,8 +1,13 @@
 from fastapi import APIRouter, HTTPException, Query
 
-from src.modules.sessions.models import SessionHistoryResponse, SessionListResponse
+from src.modules.sessions.models import (
+    SessionHistoryResponse,
+    SessionListResponse,
+    SessionMetricsResponse,
+)
 from src.modules.sessions.services import (
     build_session_history,
+    build_session_metrics,
     count_sessions,
     fetch_sessions,
     remove_session,
@@ -29,6 +34,16 @@ def list_sessions(
 @sessions_router.get("/sessions/{session_id}", response_model=SessionHistoryResponse)
 def get_session_history(session_id: str) -> SessionHistoryResponse:
     response = build_session_history(session_id)
+    if response is None:
+        raise HTTPException(status_code=404, detail="Session not found")
+    return response
+
+
+@sessions_router.get(
+    "/sessions/{session_id}/metrics", response_model=SessionMetricsResponse
+)
+def get_session_metrics(session_id: str) -> SessionMetricsResponse:
+    response = build_session_metrics(session_id)
     if response is None:
         raise HTTPException(status_code=404, detail="Session not found")
     return response
