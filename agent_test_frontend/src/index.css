@@ -207,6 +207,40 @@
   }
 }
 
+/* Scrollbar global: fina e discreta, nas cores do tema — o thumb usa
+   --muted-foreground com opacidade, então funciona em light/dark/gruvbox
+   sem regra por tema. As propriedades padrão (scrollbar-width/color) só
+   valem no Firefox: no Chromium/Safari elas trocam a barra pro render
+   padrão (com setas do SO) e as regras ::-webkit-* são ignoradas. */
+@supports (-moz-appearance: none) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--muted-foreground) 35%, transparent) transparent;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background-color: color-mix(in srgb, var(--muted-foreground) 35%, transparent);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in srgb, var(--muted-foreground) 55%, transparent);
+}
+
 /* Shimmer do item de tool call que está executando agora: gradiente varrendo
    o texto, nas cores do tema (light/dark). Aplicado só no item ativo da fila. */
 @keyframes tool-shimmer {
