@@ -11,6 +11,9 @@ from src.modules.shared.models import (
 class ChatRequest(BaseModel):
     message: str
     session_id: Optional[str] = None
+    # When true, gated tool calls are confirmed server-side within the same
+    # SSE stream instead of pausing for manual approval (capped, see routes).
+    auto_approve: bool = False
 
 
 class ApprovalDecision(BaseModel):

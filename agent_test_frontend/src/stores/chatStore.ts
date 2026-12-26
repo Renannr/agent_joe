@@ -16,10 +16,15 @@ let abortController: AbortController | null = null;
 /** Max gap between two renders during streaming (ms). */
 const STREAM_FLUSH_MS = 80;
 
+/** Auto-approve toggle survives reloads (same pattern as the language key). */
+const AUTO_APPROVE_KEY = "chat-auto-approve";
+
 interface ChatState {
 	messages: ChatMessage[];
 	isLoading: boolean;
 	sessionId: string;
+	autoApprove: boolean;
+	setAutoApprove: (on: boolean) => void;
 	sendMessage: (text: string) => Promise<void>;
 	continueWithInput: (
 		msgId: string,
@@ -122,6 +127,12 @@ export const useChatStore = create<ChatState>()((set, get) => {
 		messages: [],
 		isLoading: false,
 		sessionId: uuidv4(),
+		autoApprove: localStorage.getItem(AUTO_APPROVE_KEY) === "true",
+
+		setAutoApprove: (on) => {
+			localStorage.setItem(AUTO_APPROVE_KEY, String(on));
+			set({ autoApprove: on });
+		},
 
 		sendMessage: async (text) => {
 			const trimmed = text.trim();
@@ -142,6 +153,7 @@ export const useChatStore = create<ChatState>()((set, get) => {
 					message: trimmed,
 					sessionId: get().sessionId,
 					signal,
+					autoApprove: get().autoApprove,
 				});
 				await runStream(response, agentMsgId);
 			} catch (err: unknown) {
