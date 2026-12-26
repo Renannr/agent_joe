@@ -1,0 +1,177 @@
+{
+  "header": {
+    "group": {
+      "default": "Padrão",
+      "gruvbox": "Gruvbox"
+    },
+    "language": "Alterar idioma"
+  },
+  "common": {
+    "cancel": "cancelar"
+  },
+  "chat": {
+    "uploadFile": "Subir arquivo",
+    "webSearch": "Buscar na internet",
+    "selectAgent": "Selecionar agente",
+    "inputPlaceholder": "Digite uma mensagem...",
+    "emptyMessages": "nenhuma mensagem ainda",
+    "thinking": "pensando...",
+    "thought": "pensamento",
+    "actions_one": "{{count}} ação",
+    "actions_other": "{{count}} ações",
+    "executing": "· executando…",
+    "noParameters": "(sem parâmetros)",
+    "answerSent": "resposta enviada",
+    "yes": "sim",
+    "no": "não",
+    "send": "enviar",
+    "approvalNeeded": "aprovação necessária",
+    "approved": "aprovado",
+    "rejected": "rejeitado",
+    "reject": "rejeitar",
+    "approve": "aprovar",
+    "autoApproveTools": "auto-aprovar",
+    "metricsTitle": "métricas da sessão",
+    "metricsLoading": "carregando métricas...",
+    "metricsError": "métricas indisponíveis",
+    "tokensIn": "tokens de entrada",
+    "tokensOut": "tokens de saída",
+    "totalTokens": "total de tokens",
+    "thinkingTokens": "tokens de thinking",
+    "toolCalls": "tool calls",
+    "runs": "runs"
+  },
+  "sidebar": {
+    "newChat": "Novo chat",
+    "loadingSessions": "carregando sessões...",
+    "emptySessions": "nenhuma sessão ainda",
+    "deleteConfirm": "excluir \"{{name}}\"?",
+    "delete": "excluir",
+    "deleteAria": "Excluir sessão {{name}}",
+    "loadMore": "carregar mais",
+    "sessionCount": "{{loaded}} de {{total}} sessões"
+  },
+  "errors": {
+    "connect": "Erro ao conectar com o servidor.",
+    "continue": "Erro ao continuar.",
+    "loadSession": "Não foi possível carregar a sessão.",
+    "deleteSession": "Não foi possível excluir a sessão."
+  },
+  "tools": {
+    "*": {
+      "label": "executando ferramenta",
+      "plural_one": "executando ferramenta {{count}} vez",
+      "plural_other": "executando ferramenta {{count}} vezes"
+    },
+    "genericCalls_one": "{{count}} chamada de {{tool}}",
+    "genericCalls_other": "{{count}} chamadas de {{tool}}",
+    "extract_text": {
+      "label": "buscando na web",
+      "plural_one": "buscando na web {{count}} vez",
+      "plural_other": "buscando na web {{count}} vezes"
+    },
+    "extract_metadata_only": {
+      "label": "buscando na web",
+      "plural_one": "buscando na web {{count}} vez",
+      "plural_other": "buscando na web {{count}} vezes"
+    },
+    "crawl_website": {
+      "label": "navegando no site",
+      "plural_one": "buscando na web {{count}} vez",
+      "plural_other": "buscando na web {{count}} vezes"
+    },
+    "html_to_text": {
+      "label": "extraindo texto do HTML"
+    },
+    "extract_batch": {
+      "label": "buscando na web",
+      "plural_one": "buscando na web {{count}} vez",
+      "plural_other": "buscando na web {{count}} vezes"
+    },
+    "read_file": {
+      "label": "lendo arquivo",
+      "plural_one": "lendo {{count}} arquivo",
+      "plural_other": "lendo {{count}} arquivos"
+    },
+    "edit_file": {
+      "label": "editando arquivo",
+      "plural_one": "editando {{count}} arquivo",
+      "plural_other": "editando {{count}} arquivos"
+    },
+    "write_file": {
+      "label": "escrevendo arquivo",
+      "plural_one": "escrevendo {{count}} arquivo",
+      "plural_other": "escrevendo {{count}} arquivos"
+    },
+    "grep": {
+      "label": "buscando por",
+      "emptyLabel": "buscando no código",
+      "plural_one": "buscando {{count}} vez no código",
+      "plural_other": "buscando {{count}} vezes no código"
+    },
+    "find": {
+      "label": "procurando arquivos",
+      "plural_one": "procurando {{count}} arquivo",
+      "plural_other": "procurando {{count}} arquivos"
+    },
+    "ls": {
+      "label": "listando",
+      "emptyLabel": "listando diretório",
+      "plural_one": "listando {{count}} diretório",
+      "plural_other": "listando {{count}} diretórios"
+    },
+    "list_files": {
+      "label": "listando arquivos",
+      "plural_one": "listando {{count}} diretório",
+      "plural_other": "listando {{count}} diretórios"
+    },
+    "run_python_code": {
+      "label": "executando código Python",
+      "plural_one": "executando {{count}} trecho de Python",
+      "plural_other": "executando {{count}} trechos de Python"
+    },
+    "save_to_file_and_run": {
+      "label": "executando arquivo",
+      "emptyLabel": "executando código Python",
+      "plural_one": "executando {{count}} arquivo Python",
+      "plural_other": "executando {{count}} arquivos Python"
+    },
+    "run_python_file_return_variable": {
+      "label": "executando arquivo",
+      "emptyLabel": "executando código Python",
+      "plural_one": "executando {{count}} arquivo Python",
+      "plural_other": "executando {{count}} arquivos Python"
+    },
+    "pip_install_package": {
+      "label": "instalando pacote"
+    },
+    "uv_pip_install_package": {
+      "label": "instalando pacote"
+    },
+    "run_shell": {
+      "label": "executando comando"
+    },
+    "think": {
+      "label": "pensando",
+      "plural_one": "pensando {{count}} vez",
+      "plural_other": "pensando {{count}} vezes"
+    },
+    "analyze": {
+      "label": "analisando",
+      "plural_one": "analisando {{count}} vez",
+      "plural_other": "analisando {{count}} vezes"
+    },
+    "update_user_memory": {
+      "label": "memorizando"
+    },
+    "get_skill_instructions": {
+      "label": "carregando skill"
+    },
+    "get_skill_reference": {
+      "label": "lendo referência da skill"
+    },
+    "get_skill_script": {
+      "label": "lendo script da skill"
+    }
+  }
+}

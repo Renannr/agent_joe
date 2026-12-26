@@ -3,6 +3,9 @@
 .db
 agno.db
 joe_memory.db
+# SQLite runtime artifacts (WAL mode)
+*.db-wal
+*.db-shm
 # Logs
 logs
 *.log
@@ -44,8 +47,8 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
-lib64/
+/lib/
+/lib64/
 parts/
 sdist/
 var/
@@ -244,3 +247,10 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Generated reports
+reports/
+
+# Tooling locais (playwright-mcp, qwen cli)
+.playwright-mcp/
+.qwen/

@@ -1,0 +1,69 @@
+{
+	"extract_text": {
+		"targetKeys": ["url"]
+	},
+	"extract_metadata_only": {
+		"targetKeys": ["url"]
+	},
+	"crawl_website": {
+		"targetKeys": ["homepage_url", "url"]
+	},
+	"read_file": {
+		"targetKeys": ["file_path", "file_name", "path"]
+	},
+	"edit_file": {
+		"targetKeys": ["file_path", "path"]
+	},
+	"write_file": {
+		"targetKeys": ["file_path", "path"]
+	},
+	"grep": {
+		"targetKeys": ["pattern"],
+		"before": "\"",
+		"after": "\""
+	},
+	"find": {
+		"targetKeys": ["pattern"],
+		"before": "\"",
+		"after": "\""
+	},
+	"ls": {
+		"targetKeys": ["path"]
+	},
+	"save_to_file_and_run": {
+		"targetKeys": ["file_name", "file_path"]
+	},
+	"run_python_file_return_variable": {
+		"targetKeys": ["file_name", "file_path"]
+	},
+	"pip_install_package": {
+		"targetKeys": ["package_name", "package"]
+	},
+	"uv_pip_install_package": {
+		"targetKeys": ["package_name", "package"]
+	},
+	"run_shell": {
+		"targetKeys": ["command"]
+	},
+	"think": {
+		"targetKeys": ["title"],
+		"sep": ": "
+	},
+	"analyze": {
+		"targetKeys": ["title"],
+		"sep": ": "
+	},
+	"update_user_memory": {
+		"targetKeys": ["task"],
+		"sep": ": "
+	},
+	"get_skill_instructions": {
+		"targetKeys": ["skill_name"]
+	},
+	"get_skill_reference": {
+		"targetKeys": ["skill_name"]
+	},
+	"get_skill_script": {
+		"targetKeys": ["skill_name"]
+	}
+}

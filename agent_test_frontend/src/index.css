@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -116,6 +117,87 @@
   --sidebar-ring: oklch(0.552 0.016 285.938);
 }
 
+/* Gruvbox — paleta oficial do morhetz/gruvbox nas 3 variantes mantidas
+   (Dark Soft, Dark Medium e Light Hard). Os blocos vem depois de .dark
+   para sobrescrever os tokens (mesma especificidade, a ordem decide). As
+   variantes escuras também recebem a classe "dark" no <html>.
+   As duas darkes compartilham tudo exceto --background: o bloco base usa
+   o medium e o soft sobrescreve só o background. */
+.gruvbox-dark-soft,
+.gruvbox-dark-medium {
+  --chat-bubble-agent: #3c3836; /* dark1 */
+  --background: #282828; /* dark0 (medium) */
+  --foreground: #ebdbb2; /* light1 */
+  --card: #3c3836; /* dark1 */
+  --card-foreground: #ebdbb2;
+  --popover: #3c3836;
+  --popover-foreground: #ebdbb2;
+  --primary: #fe8019; /* bright_orange */
+  --primary-foreground: #282828;
+  --secondary: #504945; /* dark2 */
+  --secondary-foreground: #ebdbb2;
+  --muted: #504945;
+  --muted-foreground: #a89984; /* light4 */
+  --accent: #504945;
+  --accent-foreground: #ebdbb2;
+  --destructive: #fb4934; /* bright_red */
+  --border: #504945;
+  --input: #504945;
+  --ring: #665c54; /* dark3 */
+  --chart-1: #83a598; /* bright_blue */
+  --chart-2: #b8bb26; /* bright_green */
+  --chart-3: #fabd2f; /* bright_yellow */
+  --chart-4: #d3869b; /* bright_purple */
+  --chart-5: #fe8019; /* bright_orange */
+  --sidebar: #3c3836;
+  --sidebar-foreground: #ebdbb2;
+  --sidebar-primary: #fe8019;
+  --sidebar-primary-foreground: #282828;
+  --sidebar-accent: #504945;
+  --sidebar-accent-foreground: #ebdbb2;
+  --sidebar-border: #504945;
+  --sidebar-ring: #665c54;
+}
+.gruvbox-dark-soft {
+  --background: #32302f; /* dark0_soft */
+}
+
+.gruvbox-light-hard {
+  --chat-bubble-agent: #ebdbb2; /* light1 */
+  --background: #f9f5d7; /* light0_hard */
+  --foreground: #3c3836; /* dark1 */
+  --card: #ebdbb2;
+  --card-foreground: #3c3836;
+  --popover: #ebdbb2;
+  --popover-foreground: #3c3836;
+  --primary: #af3a03; /* faded_orange */
+  --primary-foreground: #fbf1c7;
+  --secondary: #d5c4a1; /* light2 */
+  --secondary-foreground: #3c3836;
+  --muted: #d5c4a1;
+  --muted-foreground: #665c54; /* dark3 */
+  --accent: #d5c4a1;
+  --accent-foreground: #3c3836;
+  --destructive: #9d0006; /* faded_red */
+  --border: #d5c4a1;
+  --input: #d5c4a1;
+  --ring: #7c6f64; /* dark4 */
+  --chart-1: #076678; /* faded_blue */
+  --chart-2: #79740e; /* faded_green */
+  --chart-3: #b57614; /* faded_yellow */
+  --chart-4: #8f3f71; /* faded_purple */
+  --chart-5: #af3a03; /* faded_orange */
+  --sidebar: #ebdbb2;
+  --sidebar-foreground: #3c3836;
+  --sidebar-primary: #af3a03;
+  --sidebar-primary-foreground: #fbf1c7;
+  --sidebar-accent: #d5c4a1;
+  --sidebar-accent-foreground: #3c3836;
+  --sidebar-border: #d5c4a1;
+  --sidebar-ring: #7c6f64;
+}
+
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -123,4 +205,93 @@
   body {
     @apply bg-background text-foreground;
   }
+}
+
+/* Scrollbar global: fina e discreta, nas cores do tema — o thumb usa
+   --muted-foreground com opacidade, então funciona em light/dark/gruvbox
+   sem regra por tema. As propriedades padrão (scrollbar-width/color) só
+   valem no Firefox: no Chromium/Safari elas trocam a barra pro render
+   padrão (com setas do SO) e as regras ::-webkit-* são ignoradas. */
+@supports (-moz-appearance: none) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--muted-foreground) 35%, transparent) transparent;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background-color: color-mix(in srgb, var(--muted-foreground) 35%, transparent);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: color-mix(in srgb, var(--muted-foreground) 55%, transparent);
+}
+
+/* Shimmer do item de tool call que está executando agora: gradiente varrendo
+   o texto, nas cores do tema (light/dark). Aplicado só no item ativo da fila. */
+@keyframes tool-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: 0% 0;
+  }
+}
+
+.tool-shimmer {
+  background-image: linear-gradient(
+    100deg,
+    var(--muted-foreground) 40%,
+    var(--foreground) 50%,
+    var(--muted-foreground) 60%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: tool-shimmer 1.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tool-shimmer {
+    animation: none;
+    background-clip: border-box;
+    color: var(--foreground);
+  }
+}
+
+/* Markdown (prose): cores mapeadas pras variáveis do tema — funciona em
+   light e dark porque as próprias variáveis trocam com .dark */
+.prose {
+  --tw-prose-body: var(--foreground);
+  --tw-prose-headings: var(--foreground);
+  --tw-prose-lead: var(--muted-foreground);
+  --tw-prose-links: var(--foreground);
+  --tw-prose-bold: var(--foreground);
+  --tw-prose-counters: var(--muted-foreground);
+  --tw-prose-bullets: var(--muted-foreground);
+  --tw-prose-hr: var(--border);
+  --tw-prose-quotes: var(--muted-foreground);
+  --tw-prose-quote-borders: var(--border);
+  --tw-prose-captions: var(--muted-foreground);
+  --tw-prose-code: var(--foreground);
+  --tw-prose-code-bg: var(--muted);
+  --tw-prose-pre-code: var(--foreground);
+  --tw-prose-pre-bg: var(--muted);
+  --tw-prose-th-borders: var(--border);
+  --tw-prose-td-borders: var(--border);
 }
