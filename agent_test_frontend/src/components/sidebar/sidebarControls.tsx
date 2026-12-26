@@ -10,7 +10,7 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import type { ThemeName } from "@/stores/themeStore";
+import { useThemeStore, type ThemeName } from "@/stores/themeStore";
 
 const THEMES: {
 	group: string;
@@ -42,20 +42,16 @@ const THEMES: {
 
 const GROUPS = [...new Set(THEMES.map((t) => t.group))];
 
-/** Chat header — h-14 to match the sidebar header. */
-export default function ChatHeader({
-	theme,
-	onThemeChange,
-}: {
-	theme: ThemeName;
-	onThemeChange: (theme: ThemeName) => void;
-}) {
+/** Sidebar top-row controls: language toggle + theme picker. */
+export default function SidebarControls() {
 	const { t, i18n } = useTranslation();
+	const theme = useThemeStore((s) => s.theme);
+	const setTheme = useThemeStore((s) => s.setTheme);
 	const { Icon } = THEMES.find((item) => item.value === theme) ?? THEMES[0];
 	const isPt = i18n.language === "pt-BR";
 
 	return (
-		<div className="flex justify-end items-center gap-1 h-14 px-4 border-b border-border">
+		<div className="flex items-center gap-1 shrink-0">
 			<Button
 				size="sm"
 				variant="ghost"
@@ -84,15 +80,12 @@ export default function ChatHeader({
 								({ value, label, Icon: ItemIcon }) => (
 									<DropdownMenuItem
 										key={value}
-										onClick={() => onThemeChange(value)}
+										onClick={() => setTheme(value)}
 									>
 										<ItemIcon size={16} />
 										{label}
 										{theme === value && (
-											<Check
-												size={14}
-												className="ml-auto text-muted-foreground"
-											/>
+											<Check size={14} className="ml-auto text-muted-foreground" />
 										)}
 									</DropdownMenuItem>
 								),

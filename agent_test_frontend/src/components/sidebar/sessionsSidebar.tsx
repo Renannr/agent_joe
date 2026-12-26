@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import type { SessionSummary } from "@/models/session";
 import SessionItem from "./sessionItem";
+import SidebarControls from "./sidebarControls";
 
 interface SessionsSidebarProps {
 	sessions: SessionSummary[];
@@ -39,21 +40,22 @@ export default function SessionsSidebar({
 	);
 	return (
 		<aside className="w-64 shrink-0 h-full border-r border-border flex flex-col bg-background shadow-[4px_0_12px_-4px_rgb(0_0_0/0.15)]">
-			{/* Header — same height as the chat header (h-14) */}
-			<div className="h-14 px-3 flex items-center border-b border-border">
+			{/* Top row — new chat + theme/language controls */}
+			<div className="h-14 px-3 flex items-center gap-2">
 				<Button
 					onClick={onNewChat}
 					variant="outline"
-					className="w-full justify-start gap-2 rounded-xl"
+					className="flex-1 justify-start gap-2 rounded-xl"
 				>
 					<Plus size={16} />
 					{t("sidebar.newChat")}
 				</Button>
+				<SidebarControls />
 			</div>
 
-			{/* Loaded/total counter + progress — fixed at the top, does not scroll away */}
+				{/* Loaded/total counter + progress — right below the new chat row */}
 			{sessions.length > 0 && (
-				<div className="px-4 pt-2.5 pb-2 select-none">
+				<div className="px-4 pt-1 pb-2 select-none">
 					<p className="text-[11px] tracking-wide text-muted-foreground">
 						{t("sidebar.sessionCount", {
 							loaded: sessions.length,
@@ -113,6 +115,7 @@ export default function SessionsSidebar({
 					</Button>
 				)}
 			</div>
+
 		</aside>
 	);
 }
