@@ -38,7 +38,7 @@ export default function SessionsSidebar({
 		100,
 	);
 	return (
-		<aside className="w-64 shrink-0 h-full border-r border-border flex flex-col bg-background">
+		<aside className="w-64 shrink-0 h-full border-r border-border flex flex-col bg-background shadow-[4px_0_12px_-4px_rgb(0_0_0/0.15)]">
 			{/* Header — same height as the chat header (h-14) */}
 			<div className="h-14 px-3 flex items-center border-b border-border">
 				<Button

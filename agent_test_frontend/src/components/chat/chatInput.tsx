@@ -67,7 +67,7 @@ export default function ChatInput({
 
 	return (
 		<div className="px-4 pb-4 pt-2">
-			<div className="max-w-3xl mx-auto flex flex-col gap-1 rounded-2xl border border-border bg-background shadow-lg px-3 py-2 focus-within:border-ring">
+			<div className="max-w-3xl mx-auto flex flex-col gap-1 rounded-2xl border border-border bg-background shadow-xl px-3 py-2 focus-within:border-ring">
 				<Textarea
 					ref={textareaRef}
 					value={input}
