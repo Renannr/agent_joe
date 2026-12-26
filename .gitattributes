@@ -1,0 +1,2 @@
+# Repo shared between Windows and Linux: store LF in git, check out LF everywhere.
+* text=auto eol=lf
