@@ -38,7 +38,9 @@
     "emptySessions": "no sessions yet",
     "deleteConfirm": "delete \"{{name}}\"?",
     "delete": "delete",
-    "deleteAria": "Delete session {{name}}"
+    "deleteAria": "Delete session {{name}}",
+    "loadMore": "load more",
+    "sessionCount": "{{loaded}} of {{total}} sessions"
   },
   "errors": {
     "connect": "Error connecting to the server.",

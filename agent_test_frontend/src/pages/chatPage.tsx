@@ -16,7 +16,11 @@ export default function ChatPage() {
 	const isLoading = useChatStore((s) => s.isLoading);
 	const sessionId = useChatStore((s) => s.sessionId);
 	const sessions = useSessionsStore((s) => s.sessions);
+	const sessionsTotal = useSessionsStore((s) => s.total);
 	const sessionsLoading = useSessionsStore((s) => s.loading);
+	const sessionsLoadingMore = useSessionsStore((s) => s.loadingMore);
+	const sessionsHasMore = useSessionsStore((s) => s.hasMore);
+	const loadMoreSessions = useSessionsStore((s) => s.loadMore);
 	const theme = useThemeStore((s) => s.theme);
 	const setTheme = useThemeStore((s) => s.setTheme);
 
@@ -36,12 +40,16 @@ export default function ChatPage() {
 		<div className="flex h-svh bg-background text-foreground font-mono">
 			<SessionsSidebar
 				sessions={sessions}
+				total={sessionsTotal}
 				activeId={sessionId}
 				loading={sessionsLoading}
+				loadingMore={sessionsLoadingMore}
+				hasMore={sessionsHasMore}
 				error={historyError}
 				onSelect={(session) => openSession(session.session_id)}
 				onNewChat={newChat}
 				onDelete={deleteSession}
+				onLoadMore={loadMoreSessions}
 			/>
 
 			<div className="flex flex-col flex-1 min-w-0">

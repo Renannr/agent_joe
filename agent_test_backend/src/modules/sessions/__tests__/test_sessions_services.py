@@ -9,6 +9,7 @@ from src.modules.sessions.services import (
     _tool_call_dto,
     _truncate,
     build_session_history,
+    count_sessions,
     fetch_sessions,
     remove_session,
 )
@@ -344,6 +345,24 @@ def test_fetch_sessions_include_empty_and_limit(temp_sqlite):
     assert [s.session_id for s in fetch_sessions(limit=10, include_empty=False)] == ["s2"]
     assert [s.session_id for s in fetch_sessions(limit=10, include_empty=True)] == ["s2", "s1"]
     assert [s.session_id for s in fetch_sessions(limit=1, include_empty=True)] == ["s2"]
+
+
+def test_fetch_sessions_offset_pages_do_not_repeat(temp_sqlite):
+    _seed(temp_sqlite, "s1", 100, [(_run_data({"role": "user", "content": "a"}), 300)])
+    _seed(temp_sqlite, "s2", 200, [(_run_data({"role": "user", "content": "b"}), 200)])
+    _seed(temp_sqlite, "s3", 300, [(_run_data({"role": "user", "content": "c"}), 100)])
+    page1 = fetch_sessions(limit=2, offset=0, include_empty=False)
+    page2 = fetch_sessions(limit=2, offset=2, include_empty=False)
+    assert [s.session_id for s in page1] == ["s1", "s2"]
+    assert [s.session_id for s in page2] == ["s3"]
+    assert not {s.session_id for s in page1} & {s.session_id for s in page2}
+
+
+def test_count_sessions_respects_include_empty(temp_sqlite):
+    _seed(temp_sqlite, "s1", 100, [(_run_data({"role": "user", "content": "a"}), 100)])
+    _seed(temp_sqlite, "s2", 200, [])
+    assert count_sessions(include_empty=False) == 1
+    assert count_sessions(include_empty=True) == 2
 
 
 # --- build_session_history / remove_session ---------------------------------
