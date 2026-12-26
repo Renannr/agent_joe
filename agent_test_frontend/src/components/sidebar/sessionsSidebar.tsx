@@ -1,4 +1,4 @@
-import { Loader2, Plus } from "lucide-react";
+import { ChevronDown, Loader2, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import type { SessionSummary } from "@/models/session";
@@ -33,6 +33,10 @@ export default function SessionsSidebar({
 	onLoadMore,
 }: SessionsSidebarProps) {
 	const { t } = useTranslation();
+	const progress = Math.min(
+		(sessions.length / Math.max(total, 1)) * 100,
+		100,
+	);
 	return (
 		<aside className="w-64 shrink-0 h-full border-r border-border flex flex-col bg-background">
 			{/* Header — same height as the chat header (h-14) */}
@@ -47,13 +51,21 @@ export default function SessionsSidebar({
 				</Button>
 			</div>
 
-			{/* Loaded/total counter — fixed at the top of the list, does not scroll away */}
+			{/* Loaded/total counter + progress — fixed at the top, does not scroll away */}
 			{sessions.length > 0 && (
-				<div className="px-4 py-1.5 text-xs text-muted-foreground border-b border-border select-none">
-					{t("sidebar.sessionCount", {
-						loaded: sessions.length,
-						total,
-					})}
+				<div className="px-4 pt-2.5 pb-2 select-none">
+					<p className="text-[11px] tracking-wide text-muted-foreground">
+						{t("sidebar.sessionCount", {
+							loaded: sessions.length,
+							total,
+						})}
+					</p>
+					<div className="mt-2 h-0.5 rounded-full bg-muted overflow-hidden">
+						<div
+							className="h-full rounded-full bg-muted-foreground/40 transition-[width] duration-300"
+							style={{ width: `${progress}%` }}
+						/>
+					</div>
 				</div>
 			)}
 
@@ -88,11 +100,15 @@ export default function SessionsSidebar({
 					<Button
 						variant="ghost"
 						size="sm"
-						className="w-full mt-1"
+						className="w-full mt-1 rounded-lg text-xs text-muted-foreground hover:text-foreground"
 						onClick={onLoadMore}
 						disabled={loadingMore}
 					>
-						{loadingMore && <Loader2 size={14} className="animate-spin" />}
+						{loadingMore ? (
+							<Loader2 size={13} className="animate-spin" />
+						) : (
+							<ChevronDown size={13} />
+						)}
 						{t("sidebar.loadMore")}
 					</Button>
 				)}
