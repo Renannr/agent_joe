@@ -70,6 +70,17 @@ def test_list_sessions_ordering_and_limit(client, temp_sqlite):
     assert [s["session_id"] for s in res.json()["sessions"]] == ["s1"]
 
 
+def test_list_sessions_offset_and_total(client, temp_sqlite):
+    _seed(temp_sqlite, "s1", 100, [(_run_data("a"), 300)])
+    _seed(temp_sqlite, "s2", 200, [(_run_data("b"), 200)])
+    _seed(temp_sqlite, "s3", 300, [(_run_data("c"), 100)])
+    body = client.get("/api/sessions?limit=2&offset=0").json()
+    assert [s["session_id"] for s in body["sessions"]] == ["s1", "s2"]
+    assert body["total"] == 3
+    body = client.get("/api/sessions?limit=2&offset=2").json()
+    assert [s["session_id"] for s in body["sessions"]] == ["s3"]
+
+
 def test_get_session_history(client, fake_db):
     fake_db.get_session = lambda sid: SimpleNamespace(
         get_chat_history=lambda: [

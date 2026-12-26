@@ -76,11 +76,18 @@ function toBlock(block: ApiBlock): MessageBlock | null {
 
 // ---------- endpoints ----------
 
-export async function listSessions(): Promise<SessionSummary[]> {
-	const res = await fetch(apiUrl("/api/sessions"));
+export async function listSessions(
+	limit: number,
+	offset = 0,
+): Promise<{ sessions: SessionSummary[]; total: number }> {
+	const params = new URLSearchParams({
+		limit: String(limit),
+		offset: String(offset),
+	});
+	const res = await fetch(`${apiUrl("/api/sessions")}?${params}`);
 	if (!res.ok) throw new Error(`HTTP ${res.status}`);
 	const data = await res.json();
-	return data.sessions ?? [];
+	return { sessions: data.sessions ?? [], total: data.total ?? 0 };
 }
 
 /** Fetch a session's history and convert it to the ChatMessage model. */

@@ -38,7 +38,9 @@
     "emptySessions": "nenhuma sessão ainda",
     "deleteConfirm": "excluir \"{{name}}\"?",
     "delete": "excluir",
-    "deleteAria": "Excluir sessão {{name}}"
+    "deleteAria": "Excluir sessão {{name}}",
+    "loadMore": "carregar mais",
+    "sessionCount": "{{loaded}} de {{total}} sessões"
   },
   "errors": {
     "connect": "Erro ao conectar com o servidor.",

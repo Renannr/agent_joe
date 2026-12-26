@@ -33,6 +33,14 @@ def _connect() -> sqlite3.Connection:
     return conn
 
 
+def _empty_filter(include_empty: bool) -> str:
+    return (
+        ""
+        if include_empty
+        else "WHERE EXISTS (SELECT 1 FROM agno_runs r WHERE r.session_id = s.session_id)"
+    )
+
+
 def _text_of(content) -> str:
     """Extracts text from a message content (str, list of parts or None)."""
     if content is None:
@@ -78,14 +86,11 @@ def _first_user_message(conn: sqlite3.Connection, session_id: str) -> Optional[s
     return None
 
 
-def fetch_sessions(limit: int, include_empty: bool) -> list[SessionSummary]:
+def fetch_sessions(
+    limit: int, offset: int = 0, include_empty: bool = False
+) -> list[SessionSummary]:
     conn = _connect()
     try:
-        where = (
-            ""
-            if include_empty
-            else "WHERE EXISTS (SELECT 1 FROM agno_runs r WHERE r.session_id = s.session_id)"
-        )
         rows = conn.execute(
             f"""
             SELECT
@@ -96,11 +101,11 @@ def fetch_sessions(limit: int, include_empty: bool) -> list[SessionSummary]:
                 (SELECT MAX(created_at) FROM agno_runs r
                   WHERE r.session_id = s.session_id) AS last_run_at
             FROM agno_sessions s
-            {where}
-            ORDER BY COALESCE(last_run_at, s.created_at) DESC
-            LIMIT ?
+            {_empty_filter(include_empty)}
+            ORDER BY COALESCE(last_run_at, s.created_at) DESC, s.session_id DESC
+            LIMIT ? OFFSET ?
             """,
-            (limit,),
+            (limit, offset),
         ).fetchall()
 
         sessions = []
@@ -117,6 +122,18 @@ def fetch_sessions(limit: int, include_empty: bool) -> list[SessionSummary]:
                 )
             )
         return sessions
+    finally:
+        conn.close()
+
+
+def count_sessions(include_empty: bool) -> int:
+    """Total sessions matching the list filter — sidebar counter."""
+    conn = _connect()
+    try:
+        row = conn.execute(
+            f"SELECT COUNT(*) AS n FROM agno_sessions s {_empty_filter(include_empty)}"
+        ).fetchone()
+        return int(row["n"])
     finally:
         conn.close()
 
