@@ -1,9 +1,7 @@
 import { useChatStore } from "@/stores/chatStore";
 import { useSessionsStore } from "@/stores/sessionsStore";
-import { useThemeStore } from "@/stores/themeStore";
 import { useChatSession } from "@/hooks/useChatSession";
 import SessionsSidebar from "@/components/sidebar/sessionsSidebar";
-import ChatHeader from "@/components/chat/chatHeader";
 import MessageList from "@/components/chat/messageList";
 import ChatInput from "@/components/chat/chatInput";
 
@@ -21,8 +19,6 @@ export default function ChatPage() {
 	const sessionsLoadingMore = useSessionsStore((s) => s.loadingMore);
 	const sessionsHasMore = useSessionsStore((s) => s.hasMore);
 	const loadMoreSessions = useSessionsStore((s) => s.loadMore);
-	const theme = useThemeStore((s) => s.theme);
-	const setTheme = useThemeStore((s) => s.setTheme);
 
 	const {
 		historyError,
@@ -53,8 +49,6 @@ export default function ChatPage() {
 			/>
 
 			<div className="flex flex-col flex-1 min-w-0">
-				<ChatHeader theme={theme} onThemeChange={setTheme} />
-
 				<MessageList
 					messages={messages}
 					isLoading={isLoading}
